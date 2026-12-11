@@ -46,7 +46,7 @@ class PasswordResetService
             'attempts' => 0,
         ], self::TTL_SECONDS);
 
-        Mail::to($email)->send(new PasswordResetOtpMail($otp, $user->HoTen));
+        $this->dispatchResetMail($email, $user->HoTen, $otp, $cacheKey);
 
         return true;
     }
@@ -68,6 +68,7 @@ class PasswordResetService
             return false;
         }
 
+        $previousEntry = $entry;
         $otp = (string) random_int(100000, 999999);
 
         $entry['otp_hash'] = Hash::make($otp);
@@ -76,7 +77,7 @@ class PasswordResetService
         Cache::put($cacheKey, $entry, self::TTL_SECONDS);
         Cache::put($cacheKey.':cooldown', true, self::RESEND_COOLDOWN);
 
-        Mail::to($email)->send(new PasswordResetOtpMail($otp, $user->HoTen));
+        $this->dispatchResetMail($email, $user->HoTen, $otp, $cacheKey, $previousEntry);
 
         return true;
     }
@@ -168,6 +169,31 @@ class PasswordResetService
         if (Cache::has($cacheKey.':cooldown')) {
             throw ValidationException::withMessages([
                 'Email' => 'Vui lòng chờ ít nhất 60 giây trước khi yêu cầu mã mới.',
+            ]);
+        }
+    }
+
+    private function dispatchResetMail(
+        string $email,
+        string $hoTen,
+        string $otp,
+        string $cacheKey,
+        ?array $previousEntry = null,
+    ): void {
+        try {
+            Mail::to($email)->send(new PasswordResetOtpMail($otp, $hoTen));
+        } catch (\Throwable $exception) {
+            report($exception);
+            Cache::forget($cacheKey.':cooldown');
+
+            if ($previousEntry !== null) {
+                Cache::put($cacheKey, $previousEntry, self::TTL_SECONDS);
+            } else {
+                Cache::forget($cacheKey);
+            }
+
+            throw ValidationException::withMessages([
+                'Email' => 'Không thể gửi email đặt lại mật khẩu lúc này. Vui lòng kiểm tra cấu hình máy chủ gửi mail.',
             ]);
         }
     }

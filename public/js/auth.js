@@ -1,3 +1,16 @@
+async function parseJsonResponse(response) {
+    const text = await response.text();
+    if (!text) {
+        return {};
+    }
+
+    try {
+        return JSON.parse(text);
+    } catch {
+        return { message: 'Máy chủ phản hồi không hợp lệ. Vui lòng thử lại sau.' };
+    }
+}
+
 document.querySelectorAll('[data-auth-form]').forEach((form) => {
     form.addEventListener('submit', async (event) => {
         event.preventDefault();
@@ -27,7 +40,7 @@ document.querySelectorAll('[data-auth-form]').forEach((form) => {
                 },
                 body: JSON.stringify(payload),
             });
-            const result = await response.json();
+            const result = await parseJsonResponse(response);
 
             if (!response.ok) {
                 const firstError = Object.values(result.errors ?? {})[0]?.[0];
@@ -99,7 +112,7 @@ document.querySelectorAll('[data-otp-form]').forEach((form) => {
                 },
                 body: JSON.stringify(payload),
             });
-            const result = await response.json();
+            const result = await parseJsonResponse(response);
 
             if (!response.ok) {
                 const firstError = Object.values(result.errors ?? {})[0]?.[0];
@@ -170,7 +183,7 @@ document.querySelectorAll('[data-otp-form]').forEach((form) => {
                     },
                     body: JSON.stringify({ Email: emailInput.value }),
                 });
-                const result = await response.json();
+                const result = await parseJsonResponse(response);
 
                 if (!response.ok) {
                     const firstError = Object.values(result.errors ?? {})[0]?.[0];
@@ -239,7 +252,7 @@ document.querySelectorAll('[data-verify-reset-otp-form]').forEach((form) => {
                 },
                 body: JSON.stringify(payload),
             });
-            const result = await response.json();
+            const result = await parseJsonResponse(response);
 
             if (!response.ok) {
                 const firstError = Object.values(result.errors ?? {})[0]?.[0];
@@ -291,7 +304,7 @@ document.querySelectorAll('[data-reset-password-form]').forEach((form) => {
                 },
                 body: JSON.stringify(payload),
             });
-            const result = await response.json();
+            const result = await parseJsonResponse(response);
 
             if (!response.ok) {
                 const firstError = Object.values(result.errors ?? {})[0]?.[0];
@@ -362,7 +375,7 @@ document.querySelectorAll('[data-resend-reset-otp]').forEach((button) => {
                 },
                 body: JSON.stringify({ Email: button.dataset.email }),
             });
-            const result = await response.json();
+            const result = await parseJsonResponse(response);
 
             if (!response.ok) {
                 const firstError = Object.values(result.errors ?? {})[0]?.[0];

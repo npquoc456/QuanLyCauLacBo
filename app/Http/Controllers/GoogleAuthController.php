@@ -20,18 +20,23 @@ class GoogleAuthController extends Controller
 
     public function redirect()
     {
-        if (empty(config('services.google.client_id')) || empty(config('services.google.client_secret'))) {
+        if (! $this->hasGoogleConfig()) {
             return redirect()->route('login')
                 ->with('error', 'Đăng nhập bằng Google chưa được cấu hình trên máy chủ.');
         }
 
-        return Socialite::driver('google')->redirect();
+        return $this->googleDriver()->redirect();
     }
 
     public function callback(Request $request)
     {
+        if (! $this->hasGoogleConfig()) {
+            return redirect()->route('login')
+                ->with('error', 'Đăng nhập bằng Google chưa được cấu hình trên máy chủ.');
+        }
+
         try {
-            $googleUser = Socialite::driver('google')->user();
+            $googleUser = $this->googleDriver()->user();
         } catch (\Throwable $e) {
             return redirect()->route('login')
                 ->with('error', 'Đăng nhập Google thất bại. Vui lòng thử lại.');
@@ -94,5 +99,23 @@ class GoogleAuthController extends Controller
 
         return redirect()->route('home')
             ->with('status', 'Hoàn tất đăng ký bằng Google. Chào mừng bạn đến UniClub!');
+    }
+
+    private function hasGoogleConfig(): bool
+    {
+        return filled(config('services.google.client_id'))
+            && filled(config('services.google.client_secret'));
+    }
+
+    private function googleDriver()
+    {
+        $driver = Socialite::driver('google');
+        $redirectUri = config('services.google.redirect');
+
+        if (! is_string($redirectUri) || trim($redirectUri) === '') {
+            $driver->redirectUrl(route('google.callback'));
+        }
+
+        return $driver;
     }
 }
