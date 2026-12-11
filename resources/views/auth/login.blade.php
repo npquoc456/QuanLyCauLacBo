@@ -13,11 +13,20 @@
     @if(request()->boolean('registered'))
         <div class="auth-alert auth-alert-success" role="status">Đăng ký thành công. Hãy đăng nhập bằng tài khoản vừa tạo.</div>
     @endif
+
+    @if(request()->boolean('reset'))
+        <div class="auth-alert auth-alert-success" role="status">Mật khẩu đã được đặt lại thành công. Hãy đăng nhập bằng mật khẩu mới.</div>
+    @endif
+
+    @if (session('error'))
+    <div class="auth-alert auth-alert-error" role="alert">{{ session('error') }}</div>
+    @endif
+    
     <div class="auth-alert auth-alert-error" data-auth-message role="alert" hidden></div>
 
-    <button class="auth-google-button" type="button" disabled title="Đăng nhập Google chưa được cấu hình">
-        <span aria-hidden="true">G</span> Đăng nhập nhanh với Email Sinh viên trường (@edu.vn)
-    </button>
+    <a href="{{ route('google.login') }}" class="auth-google-button">
+    <span aria-hidden="true">G</span> Đăng nhập bằng Google
+    </a>
     <div class="auth-divider"><span>HOẶC ĐĂNG NHẬP BẰNG TÀI KHOẢN</span></div>
 
     <form class="auth-form" data-auth-form data-endpoint="{{ url('/api/auth/login') }}" data-form-type="login">
@@ -31,6 +40,7 @@
         </label>
         <div class="auth-form-options">
             <label><input type="checkbox" name="remember" value="1"> Ghi nhớ phiên đăng nhập</label>
+            <a href="{{ route('password.request') }}" style="color:#1e40af;font-weight:500;">Quên mật khẩu?</a>
         </div>
         <button class="auth-submit" type="submit"><span data-submit-label>Đăng nhập hệ thống</span><span aria-hidden="true">→</span></button>
     </form>

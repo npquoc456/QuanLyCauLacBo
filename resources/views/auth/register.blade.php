@@ -11,35 +11,41 @@
         <p>Đăng ký để tham gia hệ thống quản lý câu lạc bộ, quét QR điểm danh và tích lũy Điểm Rèn Luyện (ĐRL).</p>
     </div>
 
+    @if (session('error'))
+        <div class="auth-alert auth-alert-error" role="alert">{{ session('error') }}</div>
+    @endif
+
     <div class="auth-alert auth-alert-error" data-auth-message role="alert" hidden></div>
-    <button class="auth-google-button" type="button" disabled title="Đăng ký Google chưa được cấu hình">
-        <span aria-hidden="true">G</span> Đăng ký nhanh với Email Sinh viên trường (@edu.vn)
-    </button>
+
+    <a href="{{ route('google.login') }}" class="auth-google-button">
+        <span aria-hidden="true">G</span> Đăng ký với Google
+    </a>
+
     <div class="auth-divider"><span>HOẶC ĐĂNG KÝ BẰNG BIỂU MẪU</span></div>
 
     <form class="auth-form auth-register-form" data-auth-form data-endpoint="{{ url('/api/auth/register') }}" data-form-type="register">
         <label class="auth-field">
-            <span>Tên tài khoản</span>
+            <span>Tên tài khoản <b style="color: #ef4444;">*</b></span>
             <span class="auth-input-wrap"><i aria-hidden="true">♙</i><input name="TenTaiKhoan" type="text" autocomplete="username" required maxlength="255" pattern="[A-Za-z0-9_-]+" placeholder="Nhập tên tài khoản"></span>
         </label>
         <label class="auth-field">
-            <span>Mật khẩu</span>
+            <span>Mật khẩu<b style="color: #ef4444;">*</b></span>
             <span class="auth-input-wrap"><i aria-hidden="true">▣</i><input name="password" type="password" autocomplete="new-password" minlength="8" maxlength="72" required placeholder="Tối thiểu 8 ký tự"><button class="auth-password-toggle" type="button" aria-label="Hiện mật khẩu">◉</button></span>
         </label>
         <label class="auth-field">
-            <span>Họ và tên sinh viên</span>
+            <span>Họ và tên sinh viên<b style="color: #ef4444;">*</b></span>
             <span class="auth-input-wrap"><i aria-hidden="true">♙</i><input name="HoTen" type="text" autocomplete="name" required maxlength="255" placeholder="Nguyễn Văn A"></span>
         </label>
         <label class="auth-field">
-            <span>Nhập lại mật khẩu</span>
+            <span>Nhập lại mật khẩu<b style="color: #ef4444;">*</b></span>
             <span class="auth-input-wrap"><i aria-hidden="true">▣</i><input name="password_confirmation" type="password" autocomplete="new-password" required placeholder="Nhập lại mật khẩu"></span>
         </label>
         <label class="auth-field">
-            <span>Mã số sinh viên (MSSV)</span>
+            <span>Mã số sinh viên (MSSV)<b style="color: #ef4444;">*</b></span>
             <span class="auth-input-wrap"><i aria-hidden="true">▦</i><input name="MSSV" type="text" required maxlength="20" placeholder="VD: 21084201"></span>
         </label>
         <label class="auth-field">
-            <span>Email</span>
+            <span>Email<b style="color: #ef4444;">*</b></span>
             <span class="auth-input-wrap"><i aria-hidden="true">✉</i><input name="Email" type="email" autocomplete="email" required maxlength="255" placeholder="sinhvien@edu.vn"></span>
         </label>
         <label class="auth-field">
@@ -47,7 +53,7 @@
             <span class="auth-input-wrap"><i aria-hidden="true">⌕</i><input name="SDT" type="tel" autocomplete="tel" maxlength="30" placeholder="0912 345 678"></span>
         </label>
         <label class="auth-field">
-            <span>Ngày sinh</span>
+            <span>Ngày sinh<b style="color: #ef4444;">*</b></span>
             <span class="auth-input-wrap"><i aria-hidden="true">▦</i><input name="NgaySinh" type="date" autocomplete="bday" required max="{{ now()->subDay()->toDateString() }}"></span>
         </label>
         <label class="auth-field">

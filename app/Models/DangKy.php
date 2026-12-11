@@ -21,6 +21,7 @@ class DangKy extends Model
         'ThoiGianCheckIn',
         'NgayDangKy',
         'MaQRToken',
+        'PhuongThucCheckIn',
     ];
 
     protected static function booted(): void
@@ -44,5 +45,10 @@ class DangKy extends Model
     public function suKien(): BelongsTo
     {
         return $this->belongsTo(SuKien::class, 'MaSuKien', 'MaSuKien');
+    }
+
+    public function nguoiDung(): BelongsTo
+    {
+        return $this->belongsTo(NguoiDung::class, 'MaNguoiDung', 'MaNguoiDung');
     }
 }

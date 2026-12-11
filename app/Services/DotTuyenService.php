@@ -26,7 +26,14 @@ use Symfony\Component\HttpKernel\Exception\HttpException;
 class DotTuyenService
 {
     /**
-     * @return array<string, mixed>
+     * [LẤY DỮ LIỆU QUẢN LÝ ĐỢT TUYỂN CỦA CLB]
+     * - Kiểm tra quyền quản lý CLB của người dùng.
+     * - Tìm kiếm theo tên đợt tuyển hoặc mô tả.
+     * - Lọc theo trạng thái: đang tuyển (open), sắp mở (upcoming), đã đóng (closed), bản nháp (draft).
+     * - Thống kê số lượng hồ sơ ứng tuyển, số chỉ tiêu tuyển, số hồ sơ mới chưa đọc.
+     * - Phân trang 8 bản ghi/trang.
+     *
+     * @return array <string, mixed>
      */
     public function getManagementData(int $clubId, NguoiDung $user, ?string $search, ?string $status): array
     {
@@ -155,6 +162,10 @@ class DotTuyenService
     }
 
     /**
+     * [CHUẨN BỊ DỮ LIỆU TẠO ĐỢT TUYỂN]
+     * - Kiểm tra quyền quản lý CLB.
+     * - Lấy thông tin CLB và danh sách các ban chuyên môn trực thuộc để chọn cho vị trí tuyển.
+     *
      * @return array{club: CauLacBo, departments: Collection<int, Ban>}
      */
     public function getCreateData(int $clubId, NguoiDung $user): array
@@ -168,6 +179,10 @@ class DotTuyenService
     }
 
     /**
+     * [CHUẨN BỊ DỮ LIỆU CHỈNH SỬA ĐỢT TUYỂN]
+     * - Kiểm tra quyền quản lý CLB.
+     * - Lấy thông tin đợt tuyển cùng danh sách các vị trí tuyển hiện có và danh sách ban chuyên môn.
+     *
      * @return array{club: CauLacBo, campaign: DotTuyenThanhVien, departments: \Illuminate\Database\Eloquent\Collection<int, Ban>}
      */
     public function getEditData(int $clubId, int $campaignId, NguoiDung $user): array
@@ -185,6 +200,13 @@ class DotTuyenService
     }
 
     /**
+     * [TẠO ĐỢT TUYỂN MỚI & LƯU POSTER ẢNH]
+     * - Kiểm tra quyền quản lý CLB của người dùng.
+     * - Kiểm tra tính hợp lệ của các vị trí tuyển (TenViTri, SoLuong, MaBan).
+     * - Upload file ảnh poster vào ổ đĩa public ('storage/app/public/recruitment-posters').
+     * - Ghi nhận đợt tuyển và các vị trí tuyển vào database trong một Transaction.
+     * - Nếu có lỗi ngoại lệ, tự động xóa file poster đã upload để tránh rác ổ cứng.
+     *
      * @param  array<string, mixed>  $data
      */
     public function create(
@@ -240,6 +262,14 @@ class DotTuyenService
     }
 
     /**
+     * [CẬP NHẬT ĐỢT TUYỂN & QUẢN LÝ VỊ TRÍ TUYỂN]
+     * - Kiểm tra quyền quản lý CLB.
+     * - Kiểm tra tính hợp lệ của danh sách vị trí: không cho xóa vị trí nếu đã có người nộp đơn ứng tuyển.
+     * - Upload ảnh poster mới (nếu có tải lên) vào thư mục public ('recruitment-posters').
+     * - Thực thi trong DB Transaction: cập nhật thông tin đợt tuyển, xóa vị trí bị loại bỏ, cập nhật hoặc tạo mới vị trí.
+     * - Sau khi cập nhật thành công: nếu có poster mới thì xóa poster cũ trên disk public.
+     * - Nếu xảy ra lỗi: rollback DB và xóa file poster mới vừa upload để dọn rác.
+     *
      * @param  array<string, mixed>  $data
      */
     public function update(
@@ -345,6 +375,13 @@ class DotTuyenService
         return $updatedCampaign;
     }
 
+    /**
+     * [XÓA ĐỢT TUYỂN]
+     * - Kiểm tra quyền quản lý CLB.
+     * - Chặn xóa nếu đợt tuyển đã có người nộp đơn ứng tuyển (bảo vệ toàn vẹn dữ liệu).
+     * - Xóa các vị trí tuyển và bản ghi đợt tuyển trong DB Transaction.
+     * - Xóa file ảnh poster trên disk public nếu có.
+     */
     public function delete(int $clubId, int $campaignId, NguoiDung $user): void
     {
         $club = $this->managedClub($clubId, $user);
@@ -374,6 +411,9 @@ class DotTuyenService
     }
 
     /**
+     * [KIỂM TRA TÍNH HỢP LỆ CỦA CÁC VỊ TRÍ TUYỂN]
+     * - Đảm bảo ban chuyên môn gán cho vị trí phải thuộc về CLB đang xét.
+     *
      * @param  array<int, array<string, mixed>>  $positions
      */
     private function validatePositions(int $clubId, array $positions): void
@@ -390,6 +430,11 @@ class DotTuyenService
         }
     }
 
+    /**
+     * [LẤY THÔNG TIN ĐỢT TUYỂN CÔNG KHAI CHO SINH VIÊN XEM & ỨNG TUYỂN]
+     * - Chỉ hiển thị các đợt tuyển không phải bản nháp và đang trong thời gian mở đơn (hoặc trạng thái DANG_TUYEN).
+     * - Tính toán danh sách vị trí đã nộp đơn của sinh viên (nếu người dùng đã đăng nhập) để giao diện hiển thị trạng thái đã ứng tuyển.
+     */
     public function getPublicCampaign(int $campaignId, ?NguoiDung $user): DotTuyenThanhVien
     {
         $campaign = DotTuyenThanhVien::query()
@@ -420,6 +465,21 @@ class DotTuyenService
         return $campaign;
     }
 
+    /**
+     * =========================================================================
+     * [TẢI FILE HỒ SƠ LÊN - XỬ LÝ ỨNG TUYỂN & LƯU FILE CV VÀO STORAGE]
+     * =========================================================================
+     * Chức năng: Nhận file hồ sơ đính kèm và thông tin ứng tuyển của sinh viên.
+     * 1. Kiểm tra đợt tuyển có đang mở đơn không (không phải bản nháp, trong thời gian nhận đơn).
+     * 2. Kiểm tra chống nộp trùng: nếu sinh viên đã nộp vào vị trí này thì báo lỗi.
+     * 3. Upload & Lưu file:
+     *    $resumePath = $resume?->store('recruitment-resumes', 'local');
+     *    -> Lưu vào disk 'local' (thư mục: storage/app/recruitment-resumes/) để bảo mật file.
+     * 4. Tạo bản ghi trong bảng `don_ung_tuyens` với cột `URLHoSo` = $resumePath.
+     * 5. Gửi thông báo Notification tới toàn bộ Ban quản lý câu lạc bộ.
+     * 6. Cơ chế an toàn (Rollback): Nếu xảy ra lỗi ghi DB, tự động xóa file vừa upload:
+     *    Storage::disk('local')->delete($resumePath)
+     */
     public function apply(
         DotTuyenThanhVien $campaign,
         NguoiDung $user,
@@ -433,6 +493,7 @@ class DotTuyenService
         );
         abort_unless($isOpen, 404);
         $position = $campaign->viTriTuyens()->where('MaViTri', $positionId)->firstOrFail();
+        
         $existingApplication = DonUngTuyen::query()
             ->where('MaNguoiUngTuyen', $user->MaNguoiDung)
             ->where('MaViTri', $position->MaViTri)
@@ -490,6 +551,11 @@ class DotTuyenService
     }
 
     /**
+     * [LẤY DANH SÁCH HỒ SƠ ỨNG TUYỂN CỦA ĐỢT TUYỂN DÀNH CHO QUẢN LÝ]
+     * - Kiểm tra quyền quản trị viên CLB.
+     * - Lọc hồ sơ theo trạng thái (chờ xử lý, đang xét duyệt, đã duyệt, từ chối, đã hủy...).
+     * - Phân trang 10 hồ sơ/trang và đếm số lượng hồ sơ đang chờ xử lý.
+     *
      * @return array<string, mixed>
      */
     public function getApplicationsData(int $clubId, int $campaignId, NguoiDung $user, ?string $status): array
@@ -520,6 +586,12 @@ class DotTuyenService
         ];
     }
 
+    /**
+     * [LẤY CHI TIẾT ĐƠN ỨNG TUYỂN DÀNH CHO QUẢN LÝ & ĐÁNH DẤU ĐÃ ĐỌC THÔNG BÁO]
+     * - Kiểm tra quyền quản lý CLB.
+     * - Tải đầy đủ thông tin: người nộp đơn, người duyệt, vị trí và đợt tuyển.
+     * - Tự động đánh dấu đã đọc (read_at) thông báo ứng tuyển tương ứng của quản lý viên.
+     */
     public function getApplicationForManager(int $clubId, int $applicationId, NguoiDung $user): DonUngTuyen
     {
         $club = $this->managedClub($clubId, $user);
@@ -544,6 +616,16 @@ class DotTuyenService
         return $application;
     }
 
+    /**
+     * =========================================================================
+     * [TẢI FILE HỒ SƠ VỀ - XÁC THỰC QUYỀN VÀ TRẢ VỀ FILE CV ĐÍNH KÈM]
+     * =========================================================================
+     * Chức năng: Lấy thông tin đơn ứng tuyển để phục vụ tải file CV về cho Quản lý.
+     * 1. Xác thực quyền: gọi $this->managedClub($clubId, $user) để kiểm tra người dùng
+     *    có quyền quản lý CLB sở hữu đợt tuyển này hay không (chống truy cập trái phép).
+     * 2. Truy vấn đơn ứng tuyển: tìm theo $applicationId và thuộc đúng CLB.
+     * 3. Trả về model DonUngTuyen (chứa đường dẫn $application->URLHoSo) để Controller tải file.
+     */
     public function getResumeForManager(int $clubId, int $applicationId, NguoiDung $user): DonUngTuyen
     {
         $this->managedClub($clubId, $user);
@@ -554,6 +636,13 @@ class DotTuyenService
             ->firstOrFail();
     }
 
+    /**
+     * [CẬP NHẬT TRẠNG THÁI XÉT DUYỆT HỒ SƠ ỨNG TUYỂN]
+     * - Cập nhật trạng thái (DANG_XET_DUYET, DA_DUYET, TU_CHOI) kèm ghi chú xét duyệt.
+     * - Khi hồ sơ được DUYỆT (DA_DUYET): tự động đồng bộ ứng viên sang bảng `thanh_vien_c_l_b_s`
+     *   với trạng thái 'CHO_PHE_DUYET' (Chờ phê duyệt phỏng vấn chính thức).
+     * - Khi hồ sơ bị TỪ CHỐI hoặc HỦY: tự động thu hồi/xóa khỏi danh sách thành viên chờ duyệt.
+     */
     public function updateApplicationStatus(
         int $clubId,
         int $applicationId,
@@ -622,6 +711,12 @@ class DotTuyenService
         return $application;
     }
 
+    /**
+     * [XÁC THỰC QUYỀN QUẢN LÝ CÂU LẠC BỘ]
+     * - Quản trị viên hệ thống (Admin) luôn có quyền.
+     * - Thành viên CLB phải đang ở trạng thái 'DANG_HOAT_DONG' và giữ vai trò/chức vụ quản lý.
+     * - Ném lỗi HttpException 403 nếu không có quyền.
+     */
     public function managedClub(int $clubId, NguoiDung $user): CauLacBo
     {
         $club = CauLacBo::query()->findOrFail($clubId);
@@ -639,6 +734,11 @@ class DotTuyenService
         return $club;
     }
 
+    /**
+     * [KIỂM TRA CHỨC VỤ CÓ THUỘC BAN QUẢN LÝ / BAN CHỦ NHIỆM HAY KHÔNG]
+     * - Chuẩn hóa chuỗi chức vụ (chuyển sang chữ hoa, bỏ dấu tiếng Việt).
+     * - Kiểm tra các từ khóa quản lý: CHU NHIEM, CHU TICH, TRUONG CLB, PHO CLB, TRUONG BAN, PHO BAN, DONG SANG LAP, QUAN LY, MANAGER, PRESIDENT, ADMIN.
+     */
     private function isManagementRole(?string $role): bool
     {
         if ($role === null || trim($role) === '') {

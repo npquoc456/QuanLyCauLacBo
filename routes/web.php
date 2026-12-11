@@ -3,13 +3,17 @@
 use App\Http\Controllers\AuthPageController;
 use App\Http\Controllers\CauLacBoController;
 use App\Http\Controllers\DotTuyenController;
+use App\Http\Controllers\GoogleAuthController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\SuKienController;
+use App\Http\Controllers\VerifyOtpPageController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', HomeController::class)->name('home');
 Route::get('/dang-nhap', [AuthPageController::class, 'login'])->name('login');
 Route::get('/dang-ky', [AuthPageController::class, 'register'])->name('register');
+Route::get('/quen-mat-khau', [AuthPageController::class, 'showForgotPassword'])->name('password.request');
+Route::get('/dat-lai-mat-khau', [AuthPageController::class, 'showResetPassword'])->name('password.reset');
 
 // Tuyến đường fallback phục vụ tệp storage khi symlink bị lỗi trên môi trường triển khai
 Route::get('/storage/{path}', function (string $path) {
@@ -109,6 +113,26 @@ Route::middleware('auth')->group(function () {
 
     Route::post('sukien/bulk', [SuKienController::class, 'bulk'])->name('sukien.bulk');
     Route::get('sukien/{id}/diem-danh', [SuKienController::class, 'attendance'])->whereNumber('id')->name('sukien.attendance');
+    Route::get('sukien/{id}/diem-danh/du-lieu', [SuKienController::class, 'attendanceData'])->whereNumber('id')->name('sukien.attendance.data');
+    Route::post('sukien/{id}/diem-danh/toggle', [SuKienController::class, 'toggleCheckIn'])->whereNumber('id')->name('sukien.attendance.toggle');
+    Route::post('sukien/{id}/diem-danh/tao-lai-qr', [SuKienController::class, 'regenerateQr'])->whereNumber('id')->name('sukien.attendance.regenerate');
+    Route::post('sukien/{id}/diem-danh/{maDangKy}/thu-cong', [SuKienController::class, 'manualCheckIn'])->whereNumber(['id', 'maDangKy'])->name('sukien.attendance.manual');
+    Route::get('diem-danh/qr/{id}/{token}/thong-tin', [SuKienController::class, 'qrPreview'])->whereNumber('id')->name('sukien.qr.preview');
+    Route::post('diem-danh/qr/{id}/{token}/xac-nhan', [SuKienController::class, 'confirmQrCheckIn'])->whereNumber('id')->name('sukien.qr.confirm');
+    Route::get('diem-danh/qr/{id}/{token}', [SuKienController::class, 'qrCheckIn'])->whereNumber('id')->name('sukien.qr.checkin');
+    Route::get('tu-quet-qr', [SuKienController::class, 'qrScanner'])->name('qr.scanner');
+    Route::post('tu-quet-qr/tra-cuu-ma', [SuKienController::class, 'resolveQrCode'])
+        ->middleware('throttle:30,1')
+        ->name('qr.resolve-code');
     Route::get('sukien/{id}', [SuKienController::class, 'show'])->whereNumber('id')->name('sukien.show');
     Route::resource('sukien', SuKienController::class)->except('show');
 });
+
+Route::middleware('guest')->group(function () {
+    Route::get('/auth/google', [GoogleAuthController::class, 'redirect'])->name('google.login');
+    Route::get('/auth/google/callback', [GoogleAuthController::class, 'callback'])->name('google.callback');
+    Route::get('/auth/google/hoan-tat', [GoogleAuthController::class, 'showComplete'])->name('google.complete');
+    Route::post('/auth/google/hoan-tat', [GoogleAuthController::class, 'complete'])->name('google.complete.submit');
+});
+
+Route::get('/xac-minh-email', [VerifyOtpPageController::class, 'show'])->name('verify-otp');

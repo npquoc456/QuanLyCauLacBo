@@ -24,6 +24,12 @@ use Throwable;
 class CauLacBoService
 {
     /**
+     * [LẤY DANH SÁCH CÂU LẠC BỘ ĐÃ THAM GIA CỦA NGƯỜI DÙNG]
+     * - Lọc ra các CLB mà sinh viên đang tham gia (DANG_HOAT_DONG hoặc TAM_NGHI).
+     * - Phân loại rõ: CLB đang quản lý (Ban chủ nhiệm) vs CLB đã tham gia (Thành viên / CTV).
+     * - Thống kê số lượng thành viên chính thức, cộng tác viên, sự kiện mới nhất của từng CLB.
+     * - Hỗ trợ tìm kiếm theo tên CLB, mã CLB hoặc chức vụ.
+     *
      * @return array{
      *     joinedClubs: Collection<int, ThanhVienCLB>,
      *     joinedClubCount: int,
@@ -104,6 +110,10 @@ class CauLacBoService
         ];
     }
 
+    /**
+     * [ĐẾM SỐ LƯỢNG CÂU LẠC BỘ ĐÃ THAM GIA]
+     * - Chỉ đếm các CLB mà sinh viên tham gia với vai trò thành viên thông thường (không tính các CLB do mình quản lý).
+     */
     public function getJoinedClubCount(?NguoiDung $user): int
     {
         if ($user === null) {
@@ -126,18 +136,9 @@ class CauLacBoService
     }
 
     /**
-     * @return array{
-     *     club: CauLacBo,
-     *     members: LengthAwarePaginator<int, ThanhVienCLB>,
-     *     totalMembers: int,
-     *     activeMembers: int,
-     *     pausedMembers: int,
-     *     pendingMembers: int,
-     *     roles: array<string, int>,
-     *     search: string,
-     *     roleFilter: string,
-     *     statusFilter: string
-     * }
+     * [ĐỒNG BỘ ỨNG VIÊN ĐƯỢC DUYỆT SANG DANH SÁCH THÀNH VIÊN CHỜ PHÊ DUYỆT]
+     * - Quét toàn bộ đơn ứng tuyển có trạng thái 'DA_DUYET' của các đợt tuyển thuộc CLB.
+     * - Nếu ứng viên chưa có trong bảng `thanh_vien_c_l_b_s`, tự động thêm mới với trạng thái 'CHO_PHE_DUYET'.
      */
     public function syncPendingMembersFromApprovedApplications(int $clubId): void
     {
@@ -169,6 +170,28 @@ class CauLacBoService
         }
     }
 
+    /**
+     * [LẤY DỮ LIỆU DANH SÁCH THÀNH VIÊN CÂU LẠC BỘ]
+     * - Tự động đồng bộ ứng viên vừa được duyệt qua syncPendingMembersFromApprovedApplications().
+     * - Thống kê số lượng theo trạng thái: Đang hoạt động, Tạm nghỉ, Chờ phê duyệt, Chờ duyệt rời CLB.
+     * - Hỗ trợ tìm kiếm theo Họ tên, MSSV, Email, Tên tài khoản.
+     * - Lọc theo Chức vụ/Vai trò và Trạng thái hoạt động.
+     * - Sắp xếp ưu tiên: đưa hồ sơ Chờ phê duyệt và Chờ duyệt rời lên trước, phân trang 10 thành viên/trang.
+     *
+     * @return array{
+     *     club: CauLacBo,
+     *     members: LengthAwarePaginator<int, ThanhVienCLB>,
+     *     totalMembers: int,
+     *     activeMembers: int,
+     *     pausedMembers: int,
+     *     pendingMembers: int,
+     *     pendingLeaveMembers: int,
+     *     roles: array<string, int>,
+     *     search: string,
+     *     roleFilter: string,
+     *     statusFilter: string
+     * }
+     */
     public function getClubMembersData(string $clubId, ?string $search, ?string $role, ?string $status): array
     {
         $club = CauLacBo::query()->findOrFail($clubId);
@@ -258,6 +281,9 @@ class CauLacBoService
     }
 
     /**
+     * [LẤY DỮ LIỆU ĐIỀU HƯỚNG QUẢN LÝ CLB]
+     * - Trả về số lượng thành viên, sự kiện, đợt tuyển để hiển thị trên thanh tab/header quản lý CLB.
+     *
      * @return array{club: CauLacBo, memberCount: int, eventCount: int, recruitmentCount: int}|null
      */
     public function getManagementNavigationData(?int $clubId): ?array
@@ -284,6 +310,10 @@ class CauLacBoService
         ];
     }
 
+    /**
+     * [KIỂM TRA CHỨC VỤ QUẢN LÝ / BAN CHỦ NHIỆM]
+     * - Kiểm tra xem tên chức vụ có chứa các từ khóa lãnh đạo như Chủ nhiệm, Chủ tịch, Trưởng CLB, Phó CLB, Trưởng ban, v.v.
+     */
     public function isManagementRole(?string $role): bool
     {
         if ($role === null || trim($role) === '') {
@@ -307,6 +337,11 @@ class CauLacBoService
         ]);
     }
 
+    /**
+     * [KIỂM TRA QUYỀN QUẢN LÝ CÂU LẠC BỘ]
+     * - Quản trị viên hệ thống (Admin) có toàn quyền.
+     * - Thành viên phải đang hoạt động ('DANG_HOAT_DONG') và có chức vụ thuộc ban chủ nhiệm/quản lý.
+     */
     public function canManageClub(?NguoiDung $user, CauLacBo|int|string $club): bool
     {
         if ($user === null) {
@@ -327,6 +362,11 @@ class CauLacBoService
             ->contains(fn (ThanhVienCLB $membership): bool => $this->isManagementRole($membership->ChucVu));
     }
 
+    /**
+     * [KIỂM TRA CÓ PHẢI CHỦ NHIỆM CAO NHẤT CỦA CÂU LẠC BỘ]
+     * - Chỉ người giữ vai trò Chủ nhiệm, Chủ tịch, Trưởng CLB, Sáng lập viên mới là Club Owner (loại trừ Phó chủ nhiệm, Phó ban).
+     * - Dùng để cấp đặc quyền tối cao: chỉ Chủ nhiệm mới có quyền xóa thành viên khỏi CLB.
+     */
     public function isClubOwner(?NguoiDung $user, CauLacBo|int|string $club): bool
     {
         if ($user === null) {
@@ -352,6 +392,11 @@ class CauLacBoService
             });
     }
 
+    /**
+     * [CẬP NHẬT CHỨC VỤ & TRẠNG THÁI THÀNH VIÊN]
+     * - Cập nhật chức vụ (Chủ nhiệm, Phó ban, Thành viên, CTV...).
+     * - Nếu chuyển sang trạng thái 'DA_ROI_CLB': tự động cập nhật các đơn ứng tuyển trước đây thành 'TU_CHOI'.
+     */
     public function updateMemberRole(int $clubId, int $memberId, string $role, ?string $status = null): ThanhVienCLB
     {
         $membership = ThanhVienCLB::query()
@@ -381,6 +426,13 @@ class CauLacBoService
         return $membership;
     }
 
+    /**
+     * [XÓA THÀNH VIÊN KHỎI CÂU LẠC BỘ]
+     * - Chỉ có Chủ nhiệm CLB mới có quyền xóa.
+     * - Chặn không cho Chủ nhiệm tự xóa chính mình khỏi CLB.
+     * - Cập nhật trạng thái đơn ứng tuyển liên quan về 'TU_CHOI'.
+     * - Xóa bản ghi thành viên khỏi bảng `thanh_vien_c_l_b_s`.
+     */
     public function destroyMember(int $clubId, int $memberId, NguoiDung $user): void
     {
         if (! $this->isClubOwner($user, $clubId)) {
@@ -410,6 +462,12 @@ class CauLacBoService
         $membership->delete();
     }
 
+    /**
+     * [GỬI YÊU CẦU XIN RỜI CÂU LẠC BỘ]
+     * - Chỉ tài khoản bản thân mới được gửi yêu cầu rời cho chính mình.
+     * - Chủ nhiệm muốn rời phải bàn giao/chuyển quyền cho thành viên khác trước.
+     * - Đổi trạng thái sang 'CHO_DUYET_ROI' để chờ Ban chủ nhiệm phê duyệt.
+     */
     public function requestLeaveClub(int $clubId, int $memberId, NguoiDung $user): ThanhVienCLB
     {
         $membership = ThanhVienCLB::query()
@@ -431,6 +489,12 @@ class CauLacBoService
         return $membership;
     }
 
+    /**
+     * [PHÊ DUYỆT YÊU CẦU RỜI CÂU LẠC BỘ]
+     * - Chỉ Ban chủ nhiệm / người có quyền quản lý CLB mới có quyền phê duyệt.
+     * - Cập nhật các đơn ứng tuyển liên quan về 'TU_CHOI'.
+     * - Xóa bản ghi thành viên khỏi CLB.
+     */
     public function approveLeaveClub(int $clubId, int $memberId, NguoiDung $user): void
     {
         if (! $this->canManageClub($user, $clubId)) {
@@ -456,6 +520,11 @@ class CauLacBoService
         $membership->delete();
     }
 
+    /**
+     * [TỪ CHỐI HOẶC HỦY YÊU CẦU RỜI CÂU LẠC BỘ]
+     * - Cho phép tài khoản bản thân tự hủy yêu cầu rút rời, hoặc Ban chủ nhiệm từ chối cho rời.
+     * - Khôi phục trạng thái thành viên trở lại 'DANG_HOAT_DONG'.
+     */
     public function rejectLeaveClub(int $clubId, int $memberId, NguoiDung $user): ThanhVienCLB
     {
         $membership = ThanhVienCLB::query()
@@ -476,6 +545,9 @@ class CauLacBoService
         return $membership;
     }
 
+    /**
+     * [KIỂM TRA CHỨC VỤ CÓ PHẢI CỘNG TÁC VIÊN (CTV)]
+     */
     private function isCollaboratorRole(?string $role): bool
     {
         if ($role === null) {
@@ -486,6 +558,11 @@ class CauLacBoService
     }
 
     /**
+     * [LẤY DỮ LIỆU QUẢN LÝ CÂU LẠC BỘ]
+     * - Nếu là người dùng thông thường (không phải Admin), chỉ lấy các CLB mà người dùng có quyền quản lý.
+     * - Tải danh sách sự kiện và gắn số lượng sự kiện, sự kiện mới nhất cho mỗi CLB.
+     * - Hỗ trợ lọc theo trạng thái hoạt động (active), danh mục CLB, và từ khóa tìm kiếm.
+     *
      * @return array{
      *     clubs: Collection<int, CauLacBo>,
      *     categories: array<int, int>,
@@ -561,16 +638,29 @@ class CauLacBoService
         ];
     }
 
+    /**
+     * [LẤY TẤT CẢ CÂU LẠC BỘ]
+     */
     public function getAll(): Collection
     {
         return CauLacBo::query()->orderByDesc('NgayTao')->orderByDesc('MaCLB')->get();
     }
 
+    /**
+     * [LẤY CHI TIẾT CÂU LẠC BỘ THEO MÃ ID]
+     */
     public function getById(string $maCLB): CauLacBo
     {
         return CauLacBo::findOrFail($maCLB);
     }
 
+    /**
+     * [TẠO CÂU LẠC BỘ MỚI]
+     * - Upload ảnh Logo ('clubs/logos') và ảnh bìa ('clubs/backgrounds') vào disk public.
+     * - Lưu bản ghi CLB vào CSDL.
+     * - Tự động tạo bản ghi thành viên cho người tạo với chức vụ 'CHU_NHIEM' và trạng thái 'DANG_HOAT_DONG'.
+     * - Tự động xóa các file ảnh đã lưu nếu gặp lỗi Exception.
+     */
     public function create(array $data): CauLacBo
     {
         $storedPaths = [];
@@ -607,6 +697,12 @@ class CauLacBoService
         }
     }
 
+    /**
+     * [CẬP NHẬT THÔNG TIN CÂU LẠC BỘ]
+     * - Upload logo hoặc ảnh bìa mới nếu có.
+     * - Cập nhật dữ liệu CLB.
+     * - Xóa các file ảnh cũ trên disk public sau khi cập nhật thành công.
+     */
     public function update(string $maCLB, array $data): CauLacBo
     {
         $cauLacBo = $this->getById($maCLB);
@@ -637,6 +733,11 @@ class CauLacBoService
         return $cauLacBo;
     }
 
+    /**
+     * [XÓA CÂU LẠC BỘ]
+     * - Gỡ liên kết sự kiện (set MaCLB = null) để tránh mất dữ liệu sự kiện.
+     * - Xóa bản ghi câu lạc bộ trong CSDL.
+     */
     public function delete(string $maCLB): bool
     {
         return DB::transaction(function () use ($maCLB): bool {
@@ -647,6 +748,9 @@ class CauLacBoService
         });
     }
 
+    /**
+     * [KIỂM TRA TRẠNG THÁI HOẠT ĐỘNG CỦA CLB]
+     */
     private function isActive(?CauLacBoTrangThai $status): bool
     {
         return in_array($status, [
@@ -656,6 +760,8 @@ class CauLacBoService
     }
 
     /**
+     * [CẤU HÌNH THƯ MỤC LƯU ẢNH TRÊN DISK PUBLIC]
+     *
      * @return array<string, string>
      */
     private function imageDirectories(): array
@@ -666,6 +772,9 @@ class CauLacBoService
         ];
     }
 
+    /**
+     * [LƯU FILE ẢNH VÀO DISK PUBLIC]
+     */
     private function storeImage(UploadedFile $image, string $directory): string
     {
         $path = $image->store($directory, 'public');
@@ -678,6 +787,8 @@ class CauLacBoService
     }
 
     /**
+     * [XÓA CÁC FILE ẢNH ĐÃ LƯU KHI GẶP LỖI ROLLBACK]
+     *
      * @param  array<int, string>  $paths
      */
     private function deleteStoredImages(array $paths): void
@@ -689,6 +800,9 @@ class CauLacBoService
         }
     }
 
+    /**
+     * [XÓA FILE ẢNH CŨ CỦA CLB KHI THAY THẾ BẰNG ẢNH MỚI]
+     */
     private function deleteManagedImage(?string $url): void
     {
         if ($url === null) {

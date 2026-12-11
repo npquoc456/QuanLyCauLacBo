@@ -89,7 +89,8 @@ html[data-theme='dark'] .font-size-control button.is-selected, html[data-theme='
 .moon-icon, html[data-theme='dark'] .sun-icon { display: none; }
 html[data-theme='dark'] .moon-icon { display: block; }
 .profile-chip { display: flex; align-items: center; gap: 7px; }
-.profile-copy { display: flex; flex-direction: column; text-align: right; }
+.profile-copy { display: flex; max-width: 118px; min-width: 0; flex-direction: column; text-align: right; }
+.profile-copy strong, .profile-copy small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .profile-copy strong { font-size: 9px; }
 .profile-copy small { margin-top: 1px; color: var(--text-faint); font-size: 8px; }
 .profile-avatar { display: grid; width: 31px; height: 31px; overflow: hidden; place-items: center; border: 2px solid var(--line); border-radius: 50%; color: #fff; background: var(--navy-bg); font-size: 15px; font-weight: 700; }
@@ -594,11 +595,25 @@ html[data-theme='dark'] .event-modal-body::-webkit-scrollbar-thumb:hover { backg
 .attendance-empty > span:last-child { color: var(--text-faint); font-size: 9px; }
 html[data-theme='dark'] .attendance-status.is-open { color: #9be4c2; background: #214437; }
 
+@media (max-width: 1360px) and (min-width: 761px) {
+    .site-header {
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        gap: 12px;
+        padding-inline: 20px;
+    }
+    .brand { min-width: 0; }
+    .brand-copy small { max-width: 155px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .main-nav { max-width: 580px; }
+    .main-nav .nav-link { gap: 5px; padding-inline: 8px; font-size: 9.5px; }
+    .header-tools { gap: 8px; }
+}
+
 @media (max-width: 1100px) and (min-width: 761px) {
-    .site-header { grid-template-columns: minmax(190px, 1fr) minmax(470px, 2fr) minmax(250px, 1fr); gap: 10px; padding-inline: 16px; }
-    .brand { min-width: 190px; }
+    .site-header { grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; padding-inline: 14px; }
+    .brand { min-width: 0; }
     .main-nav .nav-link { gap: 5px; padding-inline: 6px; font-size: 8px; }
     .header-tools { gap: 6px; }
+    .profile-copy { max-width: 90px; }
     .management-layout { grid-template-columns: 205px minmax(0, 1fr); gap: 10px; }
     .event-card { grid-template-columns: 16px 15px minmax(115px, 1.2fr) minmax(70px, .7fr) minmax(120px, auto); gap: 5px; padding-inline: 9px; }
     .recruitment-card { grid-template-columns: 16px 15px minmax(115px, 1.2fr) minmax(80px, .8fr) minmax(65px, .6fr) minmax(105px, auto); gap: 5px; padding-inline: 9px; }

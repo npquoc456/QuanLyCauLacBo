@@ -13,6 +13,13 @@ use Throwable;
 class ProfileService
 {
     /**
+     * [CẬP NHẬT THÔNG TIN CÁ NHÂN & ẢNH ĐẠI DIỆN]
+     * - Upload file ảnh đại diện vào disk public ('avatars').
+     * - Cập nhật mật khẩu mới (mã hóa Hash::make) nếu người dùng có yêu cầu đổi mật khẩu.
+     * - Lưu thông tin cá nhân cập nhật vào CSDL.
+     * - Sau khi cập nhật thành công, xóa ảnh đại diện cũ trên disk public để tránh tốn dung lượng.
+     * - Rollback xóa ảnh mới nếu gặp lỗi Exception trong quá trình lưu.
+     *
      * @param  array<string, mixed>  $data
      */
     public function update(NguoiDung $user, array $data): void
@@ -55,6 +62,10 @@ class ProfileService
         }
     }
 
+    /**
+     * [XÓA ẢNH ĐẠI DIỆN CŨ CỦA NGƯỜI DÙNG]
+     * - Xóa file ảnh đại diện cũ trên disk public khi người dùng thay ảnh mới.
+     */
     private function deleteManagedAvatar(?string $url): void
     {
         if ($url === null) {

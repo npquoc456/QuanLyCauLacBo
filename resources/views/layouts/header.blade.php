@@ -16,8 +16,12 @@
         <a class="nav-link {{ request()->routeIs('caulacbo.*') ? 'is-active' : '' }}" href="{{ route('caulacbo.index') }}">
             <span class="nav-item-icon">♧</span><span>Quản lý Câu lạc bộ</span>
         </a>
-        <span class="nav-link nav-link-disabled" aria-disabled="true"><span class="nav-item-icon">♙</span><span>Cổng Đăng ký</span></span>
-        <span class="nav-link nav-link-disabled" aria-disabled="true"><span class="nav-item-icon">⌗</span><span>Tự Quét QR</span></span>
+        <a class="nav-link {{ request()->routeIs('portal.*') ? 'is-active' : '' }}" href="{{ route('portal.index') }}">
+            <span class="nav-item-icon"><i class="bi bi-pencil-square"></i></span><span>Cổng Đăng ký</span>
+        </a>
+        <a class="nav-link {{ request()->routeIs('qr.scanner') ? 'is-active' : '' }}" href="{{ route('qr.scanner') }}">
+            <span class="nav-item-icon">⌗</span><span>Tự Quét QR</span>
+        </a>
     </nav>
 
     <div class="header-tools">

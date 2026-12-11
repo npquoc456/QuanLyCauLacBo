@@ -15,6 +15,13 @@ class CauLacBoController extends Controller
 {
     public function __construct(private readonly CauLacBoService $cauLacBoService) {}
 
+    /**
+     * [1. DANH SÁCH CÂU LẠC BỘ]
+     * Hiển thị danh sách câu lạc bộ trên hệ thống với 2 tab:
+     * - Tab 'managed': Các câu lạc bộ do người dùng hiện tại quản trị (hoặc toàn bộ CLB nếu là Admin).
+     * - Tab 'joined': Các câu lạc bộ mà người dùng hiện tại đã tham gia với tư cách thành viên.
+     * Route: GET /caulacbo (name: caulacbo.index)
+     */
     public function index(Request $request): View
     {
         $user = $request->user() instanceof NguoiDung ? $request->user() : null;
@@ -37,6 +44,14 @@ class CauLacBoController extends Controller
         ]);
     }
 
+    /**
+     * [2. DANH SÁCH THÀNH VIÊN CỦA CLB]
+     * Hiển thị bảng thành viên của CLB gồm:
+     * - Thông tin thành viên, MSSV, ban chuyên môn, chức vụ, trạng thái hoạt động.
+     * - Tự động đồng bộ các hồ sơ ứng tuyển đã duyệt sang trạng thái Chờ phê duyệt (CHO_PHE_DUYET).
+     * - Các nút thao tác: Cấp quyền, Chi tiết (kèm nút tải CV), Rời CLB, Xóa, Phê duyệt / Từ chối ứng viên.
+     * Route: GET /caulacbo/{caulacbo}/thanh-vien (name: caulacbo.members)
+     */
     public function members(Request $request, string $caulacbo): View
     {
         $user = $request->user() instanceof NguoiDung ? $request->user() : null;
@@ -57,6 +72,11 @@ class CauLacBoController extends Controller
         ]);
     }
 
+    /**
+     * [3. TẠO CÂU LẠC BỘ MỚI]
+     * Xử lý lưu thông tin CLB mới, upload logo CLB vào storage và tự động gán người tạo làm Chủ nhiệm.
+     * Route: POST /caulacbo (name: caulacbo.store)
+     */
     public function store(CauLacBoRequest $request): RedirectResponse
     {
         $club = $this->cauLacBoService->create($request->validated());
@@ -67,6 +87,11 @@ class CauLacBoController extends Controller
             ->with('success', 'Đã tạo câu lạc bộ.');
     }
 
+    /**
+     * [4. CẬP NHẬT THÔNG TIN CÂU LẠC BỘ]
+     * Cập nhật thông tin, thay đổi logo CLB, danh mục và trạng thái hoạt động.
+     * Route: PUT/PATCH /caulacbo/{caulacbo} (name: caulacbo.update)
+     */
     public function update(CauLacBoRequest $request, string $caulacbo): RedirectResponse
     {
         $user = $request->user() instanceof NguoiDung ? $request->user() : null;
@@ -79,6 +104,11 @@ class CauLacBoController extends Controller
         return redirect()->route('caulacbo.index')->with('success', 'Đã cập nhật câu lạc bộ.');
     }
 
+    /**
+     * [5. XÓA CÂU LẠC BỘ]
+     * Xóa câu lạc bộ khỏi hệ thống (yêu cầu quyền quản lý CLB).
+     * Route: DELETE /caulacbo/{caulacbo} (name: caulacbo.destroy)
+     */
     public function destroy(Request $request, string $caulacbo): RedirectResponse
     {
         $user = $request->user() instanceof NguoiDung ? $request->user() : null;
@@ -91,6 +121,13 @@ class CauLacBoController extends Controller
         return redirect()->route('caulacbo.index')->with('success', 'Đã xóa câu lạc bộ.');
     }
 
+    /**
+     * [6. CẬP NHẬT CHỨC VỤ / PHÊ DUYỆT ỨNG VIÊN PHỎNG VẤN]
+     * - Cấp quyền / thay đổi chức vụ thành viên (Chủ nhiệm, Phó chủ nhiệm, Trưởng ban, Thành viên).
+     * - Phê duyệt ứng viên sau phỏng vấn: chuyển từ CHO_PHE_DUYET -> DANG_HOAT_DONG.
+     * - Từ chối ứng viên: chuyển sang DA_ROI_CLB.
+     * Route: PATCH /caulacbo/{caulacbo}/thanh-vien/{thanhVien} (name: caulacbo.members.update)
+     */
     public function updateMember(Request $request, string $caulacbo, string $thanhVien): RedirectResponse
     {
         $user = $request->user() instanceof NguoiDung ? $request->user() : null;
@@ -122,6 +159,11 @@ class CauLacBoController extends Controller
             ->with('success', $message);
     }
 
+    /**
+     * [7. XÓA THÀNH VIÊN KHỎI CLB]
+     * Chủ nhiệm xóa thành viên chính thức khỏi danh sách CLB.
+     * Route: DELETE /caulacbo/{caulacbo}/thanh-vien/{thanhVien} (name: caulacbo.members.destroy)
+     */
     public function destroyMember(Request $request, string $caulacbo, string $thanhVien): RedirectResponse
     {
         $user = $request->user() instanceof NguoiDung ? $request->user() : null;
@@ -136,6 +178,11 @@ class CauLacBoController extends Controller
             ->with('success', 'Đã xóa thành viên khỏi câu lạc bộ thành công.');
     }
 
+    /**
+     * [8. GỬI YÊU CẦU RỜI CÂU LẠC BỘ]
+     * Thành viên tự gửi yêu cầu rời CLB. Trạng thái chuyển thành CHO_DUYET_ROI để chờ Chủ nhiệm duyệt.
+     * Route: POST /caulacbo/{caulacbo}/thanh-vien/{thanhVien}/roi (name: caulacbo.members.requestLeave)
+     */
     public function requestLeave(Request $request, string $caulacbo, string $thanhVien): RedirectResponse
     {
         $user = $request->user() instanceof NguoiDung ? $request->user() : null;
@@ -150,6 +197,11 @@ class CauLacBoController extends Controller
             ->with('success', 'Đã gửi yêu cầu rời câu lạc bộ. Vui lòng chờ Chủ quản phê duyệt.');
     }
 
+    /**
+     * [9. CHỦ NHIỆM DUYỆT CHO THÀNH VIÊN RỜI CLB]
+     * Chủ nhiệm bấm "Duyệt rời" để chấp thuận yêu cầu rời của thành viên (xóa khỏi danh sách thành viên).
+     * Route: POST /caulacbo/{caulacbo}/thanh-vien/{thanhVien}/duyet-roi (name: caulacbo.members.approveLeave)
+     */
     public function approveLeave(Request $request, string $caulacbo, string $thanhVien): RedirectResponse
     {
         $user = $request->user() instanceof NguoiDung ? $request->user() : null;
@@ -164,6 +216,12 @@ class CauLacBoController extends Controller
             ->with('success', 'Đã phê duyệt cho thành viên rời câu lạc bộ.');
     }
 
+    /**
+     * [10. TỪ CHỐI YÊU CẦU RỜI / HỦY YÊU CẦU RỜI]
+     * - Chủ nhiệm bấm "Giữ lại" để từ chối yêu cầu rời, giữ thành viên ở lại CLB (về lại DANG_HOAT_DONG).
+     * - Hoặc chính thành viên bấm "Hủy yêu cầu" để rút lại yêu cầu xin rời của mình.
+     * Route: POST /caulacbo/{caulacbo}/thanh-vien/{thanhVien}/tu-choi-roi (name: caulacbo.members.rejectLeave)
+     */
     public function rejectLeave(Request $request, string $caulacbo, string $thanhVien): RedirectResponse
     {
         $user = $request->user() instanceof NguoiDung ? $request->user() : null;

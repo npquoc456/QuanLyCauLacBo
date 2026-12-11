@@ -17,7 +17,10 @@ class SuKienApiController extends Controller
         $this->suKienService = $suKienService;
     }
 
-    // GET /api/sukien
+    /**
+     * [API LẤY DANH SÁCH TẤT CẢ SỰ KIỆN]
+     * GET /api/sukien
+     */
     public function index()
     {
         $suKiens = $this->suKienService->getAll();
@@ -25,7 +28,10 @@ class SuKienApiController extends Controller
         return SuKienResource::collection($suKiens);
     }
 
-    // GET /api/sukien/{id}
+    /**
+     * [API XEM CHI TIẾT SỰ KIỆN THEO ID]
+     * GET /api/sukien/{id}
+     */
     public function show(string $id)
     {
         $suKien = $this->suKienService->getById($id);
@@ -33,7 +39,10 @@ class SuKienApiController extends Controller
         return new SuKienResource($suKien);
     }
 
-    // POST /api/sukien
+    /**
+     * [API TẠO SỰ KIỆN MỚI]
+     * POST /api/sukien
+     */
     public function store(SuKienRequest $request): JsonResponse
     {
         $suKien = $this->suKienService->create($request->validated());
@@ -43,7 +52,10 @@ class SuKienApiController extends Controller
             ->setStatusCode(201);
     }
 
-    // PUT /api/sukien/{id}
+    /**
+     * [API CẬP NHẬT SỰ KIỆN THEO ID]
+     * PUT /api/sukien/{id}
+     */
     public function update(SuKienRequest $request, string $id)
     {
         $suKien = $this->suKienService->update($id, $request->validated());
@@ -51,7 +63,10 @@ class SuKienApiController extends Controller
         return new SuKienResource($suKien);
     }
 
-    // DELETE /api/sukien/{id}
+    /**
+     * [API XÓA SỰ KIỆN THEO ID]
+     * DELETE /api/sukien/{id}
+     */
     public function destroy(string $id): JsonResponse
     {
         $this->suKienService->delete($id);

@@ -21,6 +21,12 @@ use Illuminate\Support\Str;
 class HomeDashboardService
 {
     /**
+     * [LẤY DỮ LIỆU TỔNG QUAN TRANG CHỦ DASHBOARD]
+     * - Thống kê số lượng CLB đang quản lý và CLB đã tham gia của sinh viên.
+     * - Đếm số sự kiện sinh viên đã tham gia có điểm danh thành công (DA_CHECK_IN).
+     * - Lấy danh sách các đợt tuyển thành viên đang mở đơn nhận hồ sơ (getOpenRecruitments).
+     * - Thống kê tổng số CLB, người dùng, và sự kiện trên toàn hệ thống UniClub.
+     *
      * @return array{
      *     profile: ?NguoiDung,
      *     stats: array{managed_clubs: int, joined_clubs: int, attended_events: int, training_points: int},
@@ -85,6 +91,10 @@ class HomeDashboardService
     }
 
     /**
+     * [LẤY DANH SÁCH ĐỢT TUYỂN THÀNH VIÊN ĐANG MỞ]
+     * - Chỉ lấy các đợt tuyển không phải bản nháp và trong thời gian nhận đơn (NgayBatDau <= now < NgayKetThuc).
+     * - Tính toán tổng số hồ sơ đã nộp và tổng chỉ tiêu tuyển của từng đợt để hiển thị trên thanh tiến độ.
+     *
      * @return EloquentCollection<int, DotTuyenThanhVien>
      */
     private function getOpenRecruitments(): EloquentCollection
@@ -131,6 +141,9 @@ class HomeDashboardService
         return $recruitments;
     }
 
+    /**
+     * [KIỂM TRA CHỨC VỤ QUẢN LÝ CLB]
+     */
     private function isManagementRole(?string $role): bool
     {
         if ($role === null || trim($role) === '') {
@@ -154,6 +167,13 @@ class HomeDashboardService
         ]);
     }
 
+    /**
+     * [XÁC ĐỊNH NHÃN HIỂN THỊ VAI TRÒ CỦA NGƯỜI DÙNG]
+     * - Admin -> "Quản trị viên"
+     * - Quản lý CLB -> "Quản lý CLB & Sinh viên"
+     * - Sinh viên -> "Sinh viên"
+     * - Chưa đăng nhập -> "Khách"
+     */
     private function memberRoleLabel(?NguoiDung $user, bool $managesClubs): string
     {
         if ($user === null) {
