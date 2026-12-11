@@ -14,14 +14,14 @@
     data-reopen="{{ $hasEventErrors ? 'true' : 'false' }}"
     data-old-event-id="{{ $oldEventId }}"
 >
-    <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
         <div class="modal-content border-0 shadow">
-            <div class="modal-header bg-primary text-white">
+            <div class="modal-header portal-modal-header">
                 <div>
-                    <h2 class="modal-title h5 fw-bold mb-0" id="eventRegisterModalLabel">
+                    <h2 class="modal-title fw-bold mb-0" id="eventRegisterModalLabel">
                         <i class="bi bi-calendar2-plus me-2"></i>Đăng ký tham gia sự kiện
                     </h2>
-                    <small class="opacity-75">Kiểm tra thông tin sinh viên và xác nhận đăng ký</small>
+                    <small class="portal-modal-subtitle">Kiểm tra thông tin sinh viên và xác nhận đăng ký</small>
                 </div>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Đóng"></button>
             </div>
@@ -36,8 +36,8 @@
 
                 <div class="modal-body p-4">
                     {{-- Tóm tắt sự kiện đang đăng ký --}}
-                    <div class="p-3 rounded-3 bg-light border mb-4">
-                        <div class="fw-bold fs-6 text-primary mb-1" id="modalEventName">Sự kiện</div>
+                    <div class="portal-modal-summary mb-4">
+                        <div class="portal-modal-event-name mb-2" id="modalEventName">Sự kiện</div>
                         <div class="row g-2 small text-secondary">
                             <div class="col-12 col-sm-6">
                                 <i class="bi bi-people me-1"></i>Đơn vị: <strong class="text-dark" id="modalEventClub">—</strong>
@@ -164,9 +164,9 @@
                     </div>
                 </div>
 
-                <div class="modal-footer bg-light">
-                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Đóng</button>
-                    <button type="submit" class="btn btn-primary fw-semibold">
+                <div class="modal-footer">
+                    <button type="button" class="btn portal-modal-cancel" data-bs-dismiss="modal">Đóng</button>
+                    <button type="submit" class="btn portal-modal-submit">
                         <i class="bi bi-check2-circle me-1"></i>Xác nhận đăng ký
                     </button>
                 </div>

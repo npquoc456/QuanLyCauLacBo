@@ -105,8 +105,14 @@ html[data-theme='dark'] .moon-icon { display: block; }
 .profile-menu-panel a:hover, .profile-menu-panel form button:hover { color: var(--blue); background: var(--surface-soft); }
 .profile-menu-panel span { width: 16px; color: var(--text-soft); font-size: 13px; text-align: center; }
 
-html[data-font-size='small'] body { zoom: .95; }
-html[data-font-size='large'] body { zoom: 1.05; }
+html[data-font-size='small'] .site-header,
+html[data-font-size='small'] .page-content,
+html[data-font-size='small'] .site-footer,
+html[data-font-size='small'] .auth-body { zoom: .95; }
+html[data-font-size='large'] .site-header,
+html[data-font-size='large'] .page-content,
+html[data-font-size='large'] .site-footer,
+html[data-font-size='large'] .auth-body { zoom: 1.05; }
 
 .page-content { width: min(100% - 40px, 1000px); margin: 0 auto; padding: 16px 0 24px; }
 .sync-status { display: flex; width: fit-content; align-items: center; gap: 6px; margin: 0 auto 17px; padding: 6px 12px; border-radius: 30px; color: #fff; background: var(--navy-bg); font-size: 9px; font-weight: 600; }

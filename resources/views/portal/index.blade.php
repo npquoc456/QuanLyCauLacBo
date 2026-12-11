@@ -353,15 +353,6 @@
                 <div class="portal-club-grid">
                     @foreach ($recruitments as $recruitment)
                         @php
-                            $positionsPayload = $recruitment->viTriTuyens->map(function ($position) use ($recruitment): array {
-                                return [
-                                    'id' => $position->MaViTri,
-                                    'name' => $position->TenViTri,
-                                    'department' => $position->ban?->TenBan ?: $recruitment->cauLacBo->TenCLB,
-                                    'quota' => (int) $position->SoLuong,
-                                    'applied' => in_array($position->MaViTri, $recruitment->applied_position_ids, true),
-                                ];
-                            })->values();
                             $allApplied = $recruitment->viTriTuyens->isNotEmpty()
                                 && count($recruitment->applied_position_ids) >= $recruitment->viTriTuyens->count();
                         @endphp
@@ -429,27 +420,8 @@
                                         <span class="portal-club-applied-pill">
                                             <i class="bi bi-check-lg"></i>Đã ứng tuyển
                                         </span>
-                                    @elseif ($recruitment->viTriTuyens->isEmpty())
-                                        <a href="{{ route('dot-tuyen.show', $recruitment->MaDotTuyen) }}" class="portal-club-apply-btn">
-                                            Xem thông tin &rarr;
-                                        </a>
-                                    @elseif (auth()->check())
-                                        <button
-                                            type="button"
-                                            class="portal-club-apply-btn js-open-club-apply"
-                                            data-bs-toggle="modal"
-                                            data-bs-target="#clubApplyModal"
-                                            data-campaign-id="{{ $recruitment->MaDotTuyen }}"
-                                            data-campaign-name="{{ $recruitment->TenDotTuyen }}"
-                                            data-club-name="{{ $recruitment->cauLacBo->TenCLB }}"
-                                            data-deadline="{{ $recruitment->NgayKetThuc->format('d/m/Y H:i') }}"
-                                            data-action-url="{{ route('dot-tuyen.apply', $recruitment->MaDotTuyen) }}"
-                                            data-positions='@json($positionsPayload)'
-                                        >
-                                            Đăng ký tham gia &rarr;
-                                        </button>
                                     @else
-                                        <a href="{{ route('login') }}" class="portal-club-apply-btn">
+                                        <a href="{{ route('dot-tuyen.show', $recruitment->MaDotTuyen) }}" class="portal-club-apply-btn">
                                             Đăng ký tham gia &rarr;
                                         </a>
                                     @endif
@@ -466,7 +438,6 @@
 @push('modals')
     @auth
         @include('portal._event_register_modal')
-        @include('portal._club_apply_modal')
     @endauth
 @endpush
 
@@ -500,56 +471,6 @@
                     } else {
                         new bootstrap.Modal(eventModalEl).show();
                     }
-                }
-            }
-
-            var clubModalEl = document.getElementById('clubApplyModal');
-            var clubForm = document.getElementById('clubApplyForm');
-            var positionSelect = document.getElementById('clubApplyPosition');
-            if (clubModalEl && clubForm && positionSelect) {
-                var populateClubModal = function (button) {
-                    clubForm.action = button.dataset.actionUrl || '';
-                    document.getElementById('modalCampaignId').value = button.dataset.campaignId || '';
-                    document.getElementById('modalClubName').textContent = button.dataset.clubName || '';
-                    document.getElementById('modalCampaignName').textContent = button.dataset.campaignName || '';
-                    document.getElementById('modalCampaignDeadline').textContent = button.dataset.deadline || '';
-
-                    positionSelect.innerHTML = '<option value="">-- Chọn vị trí muốn ứng tuyển --</option>';
-                    var oldPositionId = clubModalEl.dataset.oldPositionId || '';
-                    try {
-                        var positions = JSON.parse(button.dataset.positions || '[]');
-                        positions.forEach(function (pos) {
-                            var opt = document.createElement('option');
-                            opt.value = String(pos.id);
-                            opt.textContent = pos.name + ' (' + pos.department + ' · ' + pos.quota + ' chỉ tiêu)' + (pos.applied ? ' — Đã nộp' : '');
-                            if (pos.applied) {
-                                opt.disabled = true;
-                            }
-                            if (oldPositionId && String(pos.id) === oldPositionId) {
-                                opt.selected = true;
-                            }
-                            positionSelect.appendChild(opt);
-                        });
-                    } catch (e) {
-                        // Giữ option mặc định nếu JSON không hợp lệ
-                    }
-                };
-
-                document.querySelectorAll('.js-open-club-apply').forEach(function (button) {
-                    button.addEventListener('click', function () {
-                        populateClubModal(button);
-                    });
-                });
-
-                if (clubModalEl.dataset.reopen === 'true' && typeof bootstrap !== 'undefined') {
-                    var previousCampaignId = clubModalEl.dataset.oldCampaignId;
-                    if (previousCampaignId) {
-                        var clubBtn = document.querySelector('.js-open-club-apply[data-campaign-id="' + previousCampaignId + '"]');
-                        if (clubBtn) {
-                            populateClubModal(clubBtn);
-                        }
-                    }
-                    new bootstrap.Modal(clubModalEl).show();
                 }
             }
         })();

@@ -1616,10 +1616,34 @@ html[data-theme='dark'] .qr-method-pill.is-manual {
 }
 
 /* ==========================================================================
-   Modal Bootstrap 5.3 đồng bộ Dark/Light Mode & Tỷ lệ UniClub
+   Modal Bootstrap 5.3 đồng bộ Dark/Light Mode & Màu xanh đậm UniClub
    ========================================================================== */
+.modal-backdrop {
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    z-index: 1060 !important;
+    background-color: rgb(12 15 31 / 62%) !important;
+}
+
+.modal-backdrop.show {
+    opacity: 1 !important;
+    backdrop-filter: blur(3px);
+}
+
 .portal-modal {
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
     z-index: 1065 !important;
+    padding: 16px;
+}
+
+.portal-modal .modal-dialog {
+    max-width: 640px;
+    margin-inline: auto;
 }
 
 .portal-modal .modal-content {
@@ -1628,42 +1652,71 @@ html[data-theme='dark'] .qr-method-pill.is-manual {
     color: var(--text);
     background: var(--surface);
     overflow: hidden;
+    box-shadow: 0 20px 48px rgb(13 19 43 / 28%);
 }
 
-.portal-modal .modal-header {
-    padding: 14px 18px;
-    border-bottom: 1px solid var(--line);
+.portal-modal .portal-modal-header {
+    padding: 15px 20px;
+    border-bottom: 1px solid #24214f;
+    color: #fff;
+    background: linear-gradient(115deg, #0d132b 0%, #162146 58%, #0f293e 100%);
 }
 
 .portal-modal .modal-title {
-    font: 900 14px/1.2 'Nunito', sans-serif;
+    color: #fff;
+    font: 900 16px/1.25 'Nunito', sans-serif;
 }
 
-.portal-modal .modal-header small {
-    font-size: 9px;
+.portal-modal .portal-modal-subtitle {
+    display: block;
+    margin-top: 3px;
+    color: #c7d2fe;
+    font-size: 11px;
+    font-weight: 600;
 }
 
 .portal-modal .modal-body {
-    padding: 16px 18px;
-    font-size: 10px;
+    padding: 18px 20px;
+    font-size: 12.5px;
+    scrollbar-color: #b7c2d8 transparent;
+    scrollbar-width: thin;
+}
+
+.portal-modal-summary {
+    padding: 13px 15px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--surface-soft);
+}
+
+.portal-modal-event-name {
+    color: var(--navy);
+    font: 900 15px/1.3 'Nunito', sans-serif;
 }
 
 .portal-modal .form-label {
-    margin-bottom: 4px;
+    margin-bottom: 5px;
     color: var(--text);
-    font-size: 9.5px;
+    font-size: 11.5px;
     font-weight: 800;
 }
 
 .portal-modal .form-control,
 .portal-modal .form-select {
-    min-height: 34px;
-    padding: 6px 10px;
+    min-height: 36px;
+    padding: 7px 11px;
     border: 1px solid var(--line);
     border-radius: 8px;
     color: var(--text);
     background: var(--surface-soft);
-    font-size: 10px;
+    font-size: 12.5px;
+    font-weight: 600;
+}
+
+.portal-modal .form-control:focus,
+.portal-modal .form-select:focus {
+    border-color: var(--navy-bg);
+    box-shadow: 0 0 0 3px rgb(33 30 82 / 14%);
 }
 
 .portal-modal .form-control[readonly] {
@@ -1672,26 +1725,52 @@ html[data-theme='dark'] .qr-method-pill.is-manual {
 }
 
 .portal-modal .form-check-label {
-    font-size: 9.5px;
+    font-size: 11.5px;
+    font-weight: 600;
     color: var(--text-soft);
 }
 
 .portal-modal .modal-footer {
-    padding: 11px 18px;
+    gap: 8px;
+    padding: 12px 20px;
     border-top: 1px solid var(--line);
     background: var(--surface-soft);
 }
 
 .portal-modal .btn {
     display: inline-flex;
-    min-height: 32px;
+    min-height: 36px;
     align-items: center;
     justify-content: center;
-    padding: 0 13px;
+    padding: 0 15px;
     border-radius: 8px;
-    font-size: 9.5px;
+    font-size: 12px;
     font-weight: 800;
     white-space: nowrap;
+}
+
+.portal-modal .portal-modal-cancel {
+    border: 1px solid var(--line);
+    color: var(--text);
+    background: var(--surface);
+}
+
+.portal-modal .portal-modal-cancel:hover {
+    border-color: #b7c2e2;
+    color: var(--navy);
+    background: var(--surface-soft);
+}
+
+.portal-modal .portal-modal-submit {
+    border: 1px solid var(--navy-bg);
+    color: #fff;
+    background: var(--navy-bg);
+}
+
+.portal-modal .portal-modal-submit:hover {
+    border-color: #16143c;
+    color: #fff;
+    background: #16143c;
 }
 
 html[data-theme='dark'] .portal-modal .modal-content {
@@ -1700,13 +1779,14 @@ html[data-theme='dark'] .portal-modal .modal-content {
     border-color: var(--line);
 }
 
-html[data-theme='dark'] .portal-modal .bg-light {
-    background: var(--surface-soft) !important;
-    color: var(--text) !important;
+html[data-theme='dark'] .portal-modal .portal-modal-summary,
+html[data-theme='dark'] .portal-modal .modal-footer {
+    background: var(--surface-soft);
+    border-color: var(--line);
 }
 
-html[data-theme='dark'] .portal-modal .border {
-    border-color: var(--line) !important;
+html[data-theme='dark'] .portal-modal .portal-modal-event-name {
+    color: #c3c4ff;
 }
 
 html[data-theme='dark'] .portal-modal .text-dark {
@@ -1729,9 +1809,19 @@ html[data-theme='dark'] .portal-modal .form-control[readonly] {
     color: var(--text-soft);
 }
 
-html[data-theme='dark'] .portal-modal .btn-outline-secondary {
+html[data-theme='dark'] .portal-modal .portal-modal-cancel {
     color: var(--text-soft);
+    background: var(--surface);
     border-color: var(--line);
+}
+
+html[data-theme='dark'] .portal-modal .portal-modal-submit {
+    border-color: #2f2b70;
+    background: #2f2b70;
+}
+
+html[data-theme='dark'] .portal-modal .portal-modal-submit:hover {
+    background: #3b3688;
 }
 
 /* ==========================================================================
