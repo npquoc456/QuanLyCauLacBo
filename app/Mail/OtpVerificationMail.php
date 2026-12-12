@@ -21,7 +21,7 @@ class OtpVerificationMail extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'Mã xác minh đăng ký UniClub',
+            subject: 'Mã xác minh đăng ký UIT Club',
         );
     }
 

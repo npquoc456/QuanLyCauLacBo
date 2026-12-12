@@ -1,6 +1,6 @@
 @extends('layouts.main')
 
-@section('title', 'Chỉnh sửa ' . $suKien->TenSuKien . ' | UniClub')
+@section('title', 'Chỉnh sửa ' . $suKien->TenSuKien . ' | UIT Club')
 
 @section('content')
     <section class="event-create-page">

@@ -6,8 +6,8 @@
 
 @section('auth-content')
     <div class="auth-form-heading auth-register-heading">
-        <span class="auth-overline">THAM GIA CỘNG ĐỒNG UNICLUB</span>
-        <h2>Tạo tài khoản UniClub!</h2>
+        <span class="auth-overline">THAM GIA CỘNG ĐỒNG UIT CLUB</span>
+        <h2>Tạo tài khoản UIT Club!</h2>
         <p>Đăng ký để tham gia hệ thống quản lý câu lạc bộ, quét QR điểm danh và tích lũy Điểm Rèn Luyện (ĐRL).</p>
     </div>
 
@@ -72,5 +72,5 @@
         <label class="auth-terms"><input type="checkbox" name="terms" required> Tôi đồng ý với Quy chế hoạt động và cam kết thông tin sinh viên chính xác.</label>
         <button class="auth-submit" type="submit"><span data-submit-label>Tạo tài khoản ngay</span><span aria-hidden="true">→</span></button>
     </form>
-    <p class="auth-switch">Đã có tài khoản UniClub? <a href="{{ route('login') }}">Đăng nhập ngay</a></p>
+    <p class="auth-switch">Đã có tài khoản UIT Club? <a href="{{ route('login') }}">Đăng nhập ngay</a></p>
 @endsection

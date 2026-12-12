@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\CauLacBoTrangThai;
+use App\Enums\NguoiDungVaiTro;
 use App\Enums\ThanhVienTrangThai;
 use App\Http\Requests\CauLacBoRequest;
 use App\Models\NguoiDung;
@@ -79,12 +81,31 @@ class CauLacBoController extends Controller
      */
     public function store(CauLacBoRequest $request): RedirectResponse
     {
-        $club = $this->cauLacBoService->create($request->validated());
+        $data = $request->validated();
+        $user = $request->user() instanceof NguoiDung ? $request->user() : null;
+
+        if ($user !== null && $user->VaiTro !== NguoiDungVaiTro::ADMIN) {
+            $data['TrangThai'] = CauLacBoTrangThai::CHO_DUYET->value;
+        } else {
+            $data['TrangThai'] ??= CauLacBoTrangThai::DANG_HOAT_DONG->value;
+            if (
+                $user !== null
+                && in_array($data['TrangThai'], [CauLacBoTrangThai::DANG_HOAT_DONG->value, CauLacBoTrangThai::HOAT_DONG->value], true)
+            ) {
+                $data['NgayDuyet'] = now();
+                $data['MaNguoiDuyet'] = $user->MaNguoiDung;
+            }
+        }
+
+        $club = $this->cauLacBoService->create($data);
+        $message = $club->TrangThai === CauLacBoTrangThai::CHO_DUYET
+            ? 'Đã gửi yêu cầu tạo câu lạc bộ. Vui lòng chờ Quản trị viên phê duyệt.'
+            : 'Đã tạo câu lạc bộ.';
 
         return redirect()
             ->route('caulacbo.index')
             ->withFragment('club-'.$club->MaCLB)
-            ->with('success', 'Đã tạo câu lạc bộ.');
+            ->with('success', $message);
     }
 
     /**
@@ -99,7 +120,29 @@ class CauLacBoController extends Controller
             abort(403, 'Bạn không có quyền quản lý câu lạc bộ này.');
         }
 
-        $this->cauLacBoService->update($caulacbo, $request->validated());
+        $data = $request->validated();
+        if ($user !== null && $user->VaiTro !== NguoiDungVaiTro::ADMIN) {
+            $existingClub = $this->cauLacBoService->getById($caulacbo);
+            $restrictedStatuses = [
+                CauLacBoTrangThai::CHO_DUYET,
+                CauLacBoTrangThai::TU_CHOI,
+                CauLacBoTrangThai::BI_KHOA,
+                CauLacBoTrangThai::NGUNG_HOAT_DONG,
+            ];
+            $restrictedValues = array_map(
+                static fn (CauLacBoTrangThai $status): string => $status->value,
+                $restrictedStatuses,
+            );
+
+            if (
+                in_array($existingClub->TrangThai, $restrictedStatuses, true)
+                || (isset($data['TrangThai']) && in_array($data['TrangThai'], $restrictedValues, true))
+            ) {
+                unset($data['TrangThai']);
+            }
+        }
+
+        $this->cauLacBoService->update($caulacbo, $data);
 
         return redirect()->route('caulacbo.index')->with('success', 'Đã cập nhật câu lạc bộ.');
     }

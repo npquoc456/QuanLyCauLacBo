@@ -1,6 +1,6 @@
 @extends('layouts.main')
 
-@section('title', $campaign->TenDotTuyen.' | UniClub')
+@section('title', $campaign->TenDotTuyen.' | UIT Club')
 
 @section('content')
     <div class="recruitment-public-page">

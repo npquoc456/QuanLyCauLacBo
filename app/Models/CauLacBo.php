@@ -5,11 +5,13 @@ namespace App\Models;
 use App\Enums\CauLacBoTrangThai;
 use App\Traits\NormalizesStorageUrls;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class CauLacBo extends Model
 {
     use NormalizesStorageUrls;
+
     protected $table = 'cau_lac_bos';
 
     protected $primaryKey = 'MaCLB';
@@ -22,6 +24,9 @@ class CauLacBo extends Model
         'Email',
         'SDT',
         'TrangThai',
+        'LyDoTrangThai',
+        'NgayDuyet',
+        'MaNguoiDuyet',
         'URLLogo',
         'URLAnhNen',
         'MaDanhMucCLB',
@@ -38,9 +43,21 @@ class CauLacBo extends Model
     {
         return [
             'MaDanhMucCLB' => 'integer',
+            'MaNguoiDuyet' => 'integer',
             'NgayTao' => 'datetime',
+            'NgayDuyet' => 'datetime',
             'TrangThai' => CauLacBoTrangThai::class,
         ];
+    }
+
+    public function danhMuc(): BelongsTo
+    {
+        return $this->belongsTo(DanhMucCLB::class, 'MaDanhMucCLB', 'MaDanhMucCLB');
+    }
+
+    public function nguoiDuyet(): BelongsTo
+    {
+        return $this->belongsTo(NguoiDung::class, 'MaNguoiDuyet', 'MaNguoiDung');
     }
 
     public function memberships(): HasMany

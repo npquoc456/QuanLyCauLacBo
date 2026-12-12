@@ -1,6 +1,6 @@
 @extends('layouts.main')
 
-@section('title', 'Thành viên CLB | UniClub')
+@section('title', 'Thành viên CLB | UIT Club')
 
 @section('content')
     <div class="sync-status"><span></span> HỆ THỐNG VẬN HÀNH CLB SINH VIÊN</div>
@@ -43,7 +43,7 @@
     @include('caulacbo.management-tabs')
 
     <div class="club-members-breadcrumb">
-        <a href="{{ route('caulacbo.index') }}">UNICLUB</a>
+        <a href="{{ route('caulacbo.index') }}">UIT CLUB</a>
         <span>/</span>
         <a href="{{ route('caulacbo.index') }}">QUẢN LÝ CÂU LẠC BỘ</a>
         <span>/</span>

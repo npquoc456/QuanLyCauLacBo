@@ -1,6 +1,6 @@
 @extends('layouts.main')
 
-@section('title', 'Quản lý Câu lạc bộ | UniClub')
+@section('title', 'Quản lý Câu lạc bộ | UIT Club')
 
 @section('content')
     <div class="sync-status"><span></span> HỆ THỐNG VẬN HÀNH CLB SINH VIÊN</div>
@@ -23,7 +23,7 @@
     @else
     <section class="page-intro club-page-intro">
         <div>
-            <div class="eyebrow">UNICLUB <span>/</span> QUẢN LÝ CÂU LẠC BỘ</div>
+            <div class="eyebrow">UIT CLUB <span>/</span> QUẢN LÝ CÂU LẠC BỘ</div>
             <h1>Quản lý Câu lạc bộ của bạn</h1>
             <p>Tổ chức hoạt động và khởi tạo sự kiện điểm danh tự động cho từng đơn vị trực thuộc campus.</p>
         </div>
@@ -66,7 +66,7 @@
                 </a>
                 @foreach($categories as $categoryId)
                     <a class="overview-link {{ (string) request('category') === (string) $categoryId ? 'is-active' : '' }}" href="{{ route('caulacbo.index', ['category' => $categoryId]) }}">
-                        <span>▤</span><strong>Danh mục #{{ $categoryId }}</strong><b>{{ $categoryCounts[$categoryId] ?? 0 }}</b>
+                        <span>▤</span><strong>{{ $categoryLabels[$categoryId] ?? 'Danh mục #'.$categoryId }}</strong><b>{{ $categoryCounts[$categoryId] ?? 0 }}</b>
                     </a>
                 @endforeach
             </nav>
@@ -89,7 +89,7 @@
 
             <div class="list-panel-header">
                 <div class="list-title">
-                    <h2>{{ request()->filled('category') ? 'Danh mục #'.request('category') : ($filter === 'active' ? 'Đang hoạt động' : 'Danh sách câu lạc bộ') }}</h2>
+                    <h2>{{ request()->filled('category') ? ($categoryLabels[(int) request('category')] ?? 'Danh mục #'.request('category')) : ($filter === 'active' ? 'Đang hoạt động' : 'Danh sách câu lạc bộ') }}</h2>
                     <span>{{ $clubs->count() }}</span>
                 </div>
                 <form class="search-form" method="GET" action="{{ route('caulacbo.index') }}">
@@ -133,13 +133,16 @@
                                 <div class="event-badges">
                                     <span class="meta-badge">CLB-{{ str_pad((string) $club->MaCLB, 4, '0', STR_PAD_LEFT) }}</span>
                                     @if($club->MaDanhMucCLB)
-                                        <span class="meta-badge">Danh mục #{{ $club->MaDanhMucCLB }}</span>
+                                        <span class="meta-badge">{{ $club->danhMuc?->TenDanhMuc ?? 'Danh mục #'.$club->MaDanhMucCLB }}</span>
                                     @endif
                                 </div>
                                 <div class="event-details">
                                     <span>{{ $latestEvent ? 'SỰ KIỆN LIÊN KẾT GẦN NHẤT · '.$club->events_count.' TỔNG CỘNG' : 'SỰ KIỆN LIÊN KẾT · '.$club->events_count }}</span>
                                     @if($latestEvent)
                                         <span>{{ $latestEvent->TenSuKien }}</span>
+                                    @endif
+                                    @if($club->LyDoTrangThai)
+                                        <span>Ghi chú Admin: {{ $club->LyDoTrangThai }}</span>
                                     @endif
                                 </div>
                             </div>

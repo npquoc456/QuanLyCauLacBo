@@ -1,6 +1,16 @@
 @php
     $event = $suKien ?? null;
     $formReadonly = $readonly ?? false;
+    $eventCategories = \App\Models\DanhMucSuKien::query()
+        ->where('DangHoatDong', true)
+        ->orderBy('ThuTu')
+        ->orderBy('MaDanhMucSuKien')
+        ->get();
+    $sharedLocations = \App\Models\DanhMucDungChung::query()
+        ->where('NhomDanhMuc', \App\Enums\DanhMucDungChungNhom::DIA_DIEM->value)
+        ->where('DangHoatDong', true)
+        ->orderBy('ThuTu')
+        ->pluck('TenMuc');
     $dateTimeValues = static function (string $field) use ($event): array {
         $value = old($field);
         $timeValue = old($field.'_time', '');
@@ -55,8 +65,22 @@
     </label>
 
     <label class="event-field">
-        <span>Mã danh mục sự kiện</span>
-        <input class="event-input" type="number" name="MaDanhMucSuKien" value="{{ old('MaDanhMucSuKien', $event?->MaDanhMucSuKien) }}" min="1" placeholder="Nhập mã danh mục" @readonly($formReadonly)>
+        <span>Loại / Danh mục sự kiện</span>
+        @if ($eventCategories->isNotEmpty())
+            <select class="event-input" name="MaDanhMucSuKien" @disabled($formReadonly)>
+                <option value="">-- Chọn loại sự kiện --</option>
+                @foreach ($eventCategories as $category)
+                    <option value="{{ $category->MaDanhMucSuKien }}" @selected((string) old('MaDanhMucSuKien', $event?->MaDanhMucSuKien) === (string) $category->MaDanhMucSuKien)>
+                        {{ $category->TenDanhMuc }}
+                    </option>
+                @endforeach
+                @if ($event?->MaDanhMucSuKien && ! $eventCategories->contains('MaDanhMucSuKien', $event->MaDanhMucSuKien))
+                    <option value="{{ $event->MaDanhMucSuKien }}" selected>Danh mục #{{ $event->MaDanhMucSuKien }}</option>
+                @endif
+            </select>
+        @else
+            <input class="event-input" type="number" name="MaDanhMucSuKien" value="{{ old('MaDanhMucSuKien', $event?->MaDanhMucSuKien) }}" min="1" placeholder="Nhập mã danh mục" @readonly($formReadonly)>
+        @endif
     </label>
 
     <fieldset class="event-field event-type-field event-field-full">
@@ -101,7 +125,14 @@
 
     <label class="event-field event-field-full">
         <span>Địa điểm</span>
-        <input class="event-input" type="text" name="DiaDiem" value="{{ old('DiaDiem', $event?->DiaDiem) }}" maxlength="255" placeholder="Nhập địa điểm tổ chức" @readonly($formReadonly)>
+        <input class="event-input" type="text" name="DiaDiem" list="shared-locations-list" value="{{ old('DiaDiem', $event?->DiaDiem) }}" maxlength="255" placeholder="Nhập địa điểm tổ chức" @readonly($formReadonly)>
+        @if ($sharedLocations->isNotEmpty())
+            <datalist id="shared-locations-list">
+                @foreach ($sharedLocations as $locationName)
+                    <option value="{{ $locationName }}">
+                @endforeach
+            </datalist>
+        @endif
     </label>
 
     @foreach([

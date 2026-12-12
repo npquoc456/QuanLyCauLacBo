@@ -44,5 +44,5 @@
         </div>
         <button class="auth-submit" type="submit"><span data-submit-label>Đăng nhập hệ thống</span><span aria-hidden="true">→</span></button>
     </form>
-    <p class="auth-switch">Chưa có tài khoản UniClub? <a href="{{ route('register') }}">Đăng ký tài khoản mới</a></p>
+    <p class="auth-switch">Chưa có tài khoản UIT Club? <a href="{{ route('register') }}">Đăng ký tài khoản mới</a></p>
 @endsection

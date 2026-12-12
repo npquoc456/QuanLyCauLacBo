@@ -98,7 +98,7 @@ class GoogleAuthController extends Controller
         Auth::guard('web')->login($user, true);
 
         return redirect()->route('home')
-            ->with('status', 'Hoàn tất đăng ký bằng Google. Chào mừng bạn đến UniClub!');
+            ->with('status', 'Hoàn tất đăng ký bằng Google. Chào mừng bạn đến UIT Club!');
     }
 
     private function hasGoogleConfig(): bool

@@ -1,6 +1,6 @@
 @extends('layouts.main')
 
-@section('title', 'Trang chủ | UniClub')
+@section('title', 'Trang chủ | UIT Club')
 @section('hideDefaultFooter', 'true')
 
 @section('content')
@@ -9,18 +9,25 @@
 
         <section class="home-hero">
             <div class="home-hero-copy">
-                <span class="home-term">UNICLUB · DỮ LIỆU THỰC TẾ</span>
-                <h1>Học tập &amp; Hoạt động cùng UniClub, <em>bứt phá</em> từng chặng đường.</h1>
+                <span class="home-term">UIT CLUB · DỮ LIỆU THỰC TẾ</span>
+                <h1>Học tập &amp; Hoạt động cùng UIT Club, <em>bứt phá</em> từng chặng đường.</h1>
                 <p>Nền tảng kết nối câu lạc bộ, hoạt động và các đợt tuyển thành viên đang diễn ra.</p>
                 <div class="home-hero-stats">
                     <div><strong>{{ $platform_stats['clubs'] }}</strong><span>Câu lạc bộ</span></div>
                     <div><strong>{{ $platform_stats['users'] }}</strong><span>Tài khoản</span></div>
                     <div><strong>{{ $platform_stats['events'] }}</strong><span>Sự kiện</span></div>
                 </div>
+                @if ($profile?->isAdmin())
+                    <div style="margin-top: 14px;">
+                        <a class="primary-button" href="{{ $profile->defaultAdminRoute() }}" style="background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.28);">
+                            <i class="bi bi-shield-lock"></i> Mở Bảng điều khiển Quản trị Admin →
+                        </a>
+                    </div>
+                @endif
             </div>
             <div class="home-hero-art">
                 <div class="home-art-tags"><span>✦ AI &amp; Tech</span><span>♡ Tình nguyện</span></div>
-                <img src="{{ asset('image/img.png') }}" alt="Các thành viên UniClub cùng học tập và sáng tạo">
+                <img src="{{ asset('image/img.png') }}" alt="Các thành viên UIT Club cùng học tập và sáng tạo">
                 <div class="home-art-caption"><span>✦ Marketing</span><span>✓ Kỹ năng mềm</span></div>
             </div>
             <span class="home-hero-orbit home-hero-orbit-one"></span>
@@ -101,7 +108,7 @@
                             <span>{{ $profile ? mb_strtoupper(mb_substr($profile->HoTen, 0, 1)) : '♙' }}</span>
                         @endif
                     </div>
-                    <h3>{{ $profile?->HoTen ?? 'Khách UniClub' }}</h3>
+                    <h3>{{ $profile?->HoTen ?? 'Khách UIT Club' }}</h3>
                     <span class="home-student-role">♙ {{ $member_role }}</span>
                     @if ($profile?->Email)
                         <a class="home-student-email" href="mailto:{{ $profile->Email }}">{{ $profile->Email }}</a>
@@ -167,14 +174,14 @@
 
         <footer class="home-journey">
             <div>
-                <h2>Bắt đầu hành trình phát triển<br> bản thân với UniClub</h2>
+                <h2>Bắt đầu hành trình phát triển<br> bản thân với UIT Club</h2>
                 <p>Kết nối cùng {{ $platform_stats['users'] }} tài khoản trong mạng lưới câu lạc bộ.</p>
             </div>
-            <div class="home-journey-mark"><span>UniClub OS</span><strong>♡</strong><small>2026 Ready</small></div>
+            <div class="home-journey-mark"><span>UIT Club OS</span><strong>♡</strong><small>2026 Ready</small></div>
             <div class="home-journey-links">
                 <nav><a href="{{ route('home') }}">Trang chủ</a><a href="{{ route('caulacbo.index') }}">Câu lạc bộ</a><a href="{{ route('sukien.index') }}">Sự kiện</a></nav>
-                <strong>UNICLUB CENTER</strong>
-                <small>© 2026 UniClub</small>
+                <strong>UIT CLUB CENTER</strong>
+                <small>© 2026 UIT Club</small>
             </div>
         </footer>
     </div>

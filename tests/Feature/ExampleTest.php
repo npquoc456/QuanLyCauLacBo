@@ -49,7 +49,7 @@ class ExampleTest extends TestCase
         $response = $this->get('/');
 
         $response->assertOk()
-            ->assertSee('Học tập &amp; Hoạt động cùng UniClub', false)
+            ->assertSee('Học tập &amp; Hoạt động cùng UIT Club', false)
             ->assertSee('Hồ sơ sinh viên &amp; Hoạt động CLB', false)
             ->assertSee('CLB đang mở đơn đăng ký')
             ->assertSee('Đăng nhập để xem thông tin cá nhân')

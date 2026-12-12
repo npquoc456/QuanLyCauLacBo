@@ -1,6 +1,6 @@
 @extends('layouts.main')
 
-@section('title', 'Bộ sự kiện & Điểm danh CLB | UniClub')
+@section('title', 'Bộ sự kiện & Điểm danh CLB | UIT Club')
 
 @section('content')
     <div class="sync-status"><span></span> Đã đồng bộ dữ liệu thời gian thực <i>·</i> Cập nhật {{ now()->format('H:i') }}</div>
@@ -14,7 +14,7 @@
 
     <section class="page-intro">
         <div>
-            <div class="eyebrow">UNICLUB <span>/</span> QUẢN LÝ SỰ KIỆN</div>
+            <div class="eyebrow">UIT CLUB <span>/</span> QUẢN LÝ SỰ KIỆN</div>
             <h1>Bộ sự kiện &amp; Điểm danh CLB</h1>
             <p>
                 @if(request()->filled('ma_clb'))
@@ -142,10 +142,13 @@
                             <a class="event-name" href="{{ route('sukien.edit', array_merge([$item->MaSuKien], request()->only('ma_clb'))) }}">{{ $item->TenSuKien }}</a>
                             <div class="event-badges">
                                 @if($item->MaCLB)
-                                    <span class="meta-badge">CLB #{{ $item->MaCLB }}</span>
+                                    <span class="meta-badge">{{ $item->cauLacBo?->TenCLB ?? 'CLB #'.$item->MaCLB }}</span>
                                 @endif
                                 @if($item->MaDanhMucSuKien)
-                                    <span class="meta-badge">Danh mục #{{ $item->MaDanhMucSuKien }}</span>
+                                    <span class="meta-badge">{{ $item->danhMuc?->TenDanhMuc ?? 'Danh mục #'.$item->MaDanhMucSuKien }}</span>
+                                @endif
+                                @if($item->TrangThaiKiemDuyet && $item->TrangThaiKiemDuyet !== \App\Enums\SuKienKiemDuyet::DA_DUYET)
+                                    <span class="meta-badge" style="color: #991b1b; background: #fee2e2;">{{ $item->TrangThaiKiemDuyet->label() }}</span>
                                 @endif
                             </div>
                             <div class="event-details">

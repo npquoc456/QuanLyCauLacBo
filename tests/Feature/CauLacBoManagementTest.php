@@ -2,9 +2,16 @@
 
 namespace Tests\Feature;
 
+use App\Enums\CauLacBoTrangThai;
+use App\Enums\DonUngTrangThai;
+use App\Enums\DotTuyenTrangThai;
 use App\Enums\NguoiDungTrangThai;
 use App\Enums\NguoiDungVaiTro;
+use App\Enums\SuKienLoai;
+use App\Enums\SuKienPhanLoaiNoiBo;
+use App\Enums\SuKienTrangThai;
 use App\Enums\ThanhVienTrangThai;
+use App\Enums\TrangThaiDangKy;
 use App\Models\CauLacBo;
 use App\Models\NguoiDung;
 use App\Models\SuKien;
@@ -64,7 +71,7 @@ class CauLacBoManagementTest extends TestCase
             ->assertSee('Chọn ảnh nền từ thiết bị')
             ->assertDontSee('URL logo')
             ->assertDontSee('URL ảnh nền')
-            ->assertSee('Cùng UniClub tạo nên những sự kiện đáng nhớ')
+            ->assertSee('Cùng UIT Club tạo nên những sự kiện đáng nhớ')
             ->assertSee('Quản lý câu lạc bộ')
             ->assertDontSee('Danh sách sự kiện</a>', false)
             ->assertDontSee('Hệ thống đang hoạt động')
@@ -655,18 +662,18 @@ class CauLacBoManagementTest extends TestCase
 
     public function test_all_enums_have_vietnamese_labels(): void
     {
-        $this->assertSame('Đang hoạt động', \App\Enums\CauLacBoTrangThai::DANG_HOAT_DONG->label());
-        $this->assertSame('Chờ xử lý', \App\Enums\DonUngTrangThai::CHO_XY_LY->label());
-        $this->assertSame('Đang mở tuyển', \App\Enums\DotTuyenTrangThai::DANG_TUYEN->label());
-        $this->assertSame('Đang hoạt động', \App\Enums\NguoiDungTrangThai::HOAT_DONG->label());
-        $this->assertSame('Người dùng', \App\Enums\NguoiDungVaiTro::USER->label());
-        $this->assertSame('Quản trị viên', \App\Enums\NguoiDungVaiTro::ADMIN->label());
-        $this->assertSame('Nội bộ', \App\Enums\SuKienLoai::NOI_BO->label());
-        $this->assertSame('Sinh hoạt định kỳ', \App\Enums\SuKienPhanLoaiNoiBo::SINH_HOAT_DINH_KY->label());
-        $this->assertSame('Đang mở đăng ký', \App\Enums\SuKienTrangThai::DANG_MO_DANG_KY->label());
-        $this->assertSame('Đang hoạt động', \App\Enums\ThanhVienTrangThai::DANG_HOAT_DONG->label());
-        $this->assertSame('Chờ duyệt rời', \App\Enums\ThanhVienTrangThai::CHO_DUYET_ROI->label());
-        $this->assertSame('Đã điểm danh', \App\Enums\TrangThaiDangKy::DA_CHECK_IN->label());
+        $this->assertSame('Đang hoạt động', CauLacBoTrangThai::DANG_HOAT_DONG->label());
+        $this->assertSame('Chờ xử lý', DonUngTrangThai::CHO_XY_LY->label());
+        $this->assertSame('Đang mở tuyển', DotTuyenTrangThai::DANG_TUYEN->label());
+        $this->assertSame('Đang hoạt động', NguoiDungTrangThai::HOAT_DONG->label());
+        $this->assertSame('Người dùng', NguoiDungVaiTro::USER->label());
+        $this->assertSame('Quản trị viên', NguoiDungVaiTro::ADMIN->label());
+        $this->assertSame('Nội bộ', SuKienLoai::NOI_BO->label());
+        $this->assertSame('Sinh hoạt định kỳ', SuKienPhanLoaiNoiBo::SINH_HOAT_DINH_KY->label());
+        $this->assertSame('Đang mở đăng ký', SuKienTrangThai::DANG_MO_DANG_KY->label());
+        $this->assertSame('Đang hoạt động', ThanhVienTrangThai::DANG_HOAT_DONG->label());
+        $this->assertSame('Chờ duyệt rời', ThanhVienTrangThai::CHO_DUYET_ROI->label());
+        $this->assertSame('Đã điểm danh', TrangThaiDangKy::DA_CHECK_IN->label());
     }
 
     public function test_owner_can_delete_member_and_member_can_request_leave_and_be_approved(): void

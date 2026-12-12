@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Enums\NguoiDungVaiTro;
+use App\Enums\SuKienKiemDuyet;
 use App\Enums\SuKienLoai;
 use App\Enums\SuKienTrangThai;
 use App\Enums\ThanhVienTrangThai;
@@ -67,7 +68,7 @@ class SuKienService
         $statusFilter = $selectedStatus?->value;
         $now = now();
 
-        $query = (clone $scopeQuery)->latest('created_at')->latest('MaSuKien');
+        $query = (clone $scopeQuery)->with(['cauLacBo', 'danhMuc'])->latest('created_at')->latest('MaSuKien');
 
         if ($starredOnly) {
             $query->where('DaDanhDau', true);
@@ -526,7 +527,8 @@ class SuKienService
 
         $openEventsQuery = SuKien::query()
             ->with('cauLacBo')
-            ->where('TrangThaiCheckIn', true);
+            ->where('TrangThaiCheckIn', true)
+            ->where('TrangThaiKiemDuyet', SuKienKiemDuyet::DA_DUYET->value);
 
         if (! ($user instanceof NguoiDung && $user->VaiTro === NguoiDungVaiTro::ADMIN)) {
             $activeClubIds = $user instanceof NguoiDung
@@ -688,6 +690,16 @@ class SuKienService
             ];
         }
 
+        if ($event->TrangThaiKiemDuyet !== SuKienKiemDuyet::DA_DUYET) {
+            return [
+                'status' => 'session_closed',
+                'message' => 'Sự kiện này hiện đang chờ kiểm duyệt, đã bị ẩn hoặc đã hủy bởi Quản trị viên.',
+                'event' => $event,
+                'user' => $user,
+                'token' => $token,
+            ];
+        }
+
         if (! $event->TrangThaiCheckIn) {
             return [
                 'status' => 'session_closed',
@@ -744,6 +756,14 @@ class SuKienService
             return [
                 'status' => 'invalid_token',
                 'message' => 'Mã QR không hợp lệ hoặc đã được làm mới. Vui lòng quét lại mã QR hiện tại trên màn hình.',
+                'event' => $event,
+            ];
+        }
+
+        if ($event->TrangThaiKiemDuyet !== SuKienKiemDuyet::DA_DUYET) {
+            return [
+                'status' => 'session_closed',
+                'message' => 'Sự kiện này hiện đang chờ kiểm duyệt, đã bị ẩn hoặc đã hủy bởi Quản trị viên.',
                 'event' => $event,
             ];
         }

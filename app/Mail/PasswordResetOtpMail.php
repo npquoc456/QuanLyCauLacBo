@@ -20,7 +20,7 @@ class PasswordResetOtpMail extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'Mã xác minh đặt lại mật khẩu UniClub',
+            subject: 'Mã xác minh đặt lại mật khẩu UIT Club',
         );
     }
 

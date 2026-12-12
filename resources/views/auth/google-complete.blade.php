@@ -5,7 +5,7 @@
 
 @section('auth-content')
     <div class="auth-form-heading">
-        <span class="auth-overline">BƯỚC CUỐI ĐỂ THAM GIA UNICLUB</span>
+        <span class="auth-overline">BƯỚC CUỐI ĐỂ THAM GIA UIT CLUB</span>
         <h2>Bổ sung thông tin sinh viên</h2>
         <p>Tài khoản Google <strong>{{ $pending['Email'] }}</strong> đã được xác thực. Vui lòng hoàn tất các thông tin còn thiếu.</p>
     </div>

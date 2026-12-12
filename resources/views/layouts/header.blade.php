@@ -1,15 +1,15 @@
 <header class="site-header">
-    <a class="brand" href="{{ route('home') }}" aria-label="UniClub - Trang chủ">
+    <a class="brand" href="{{ route('home') }}" aria-label="UIT Club - Trang chủ">
         <span class="brand-mark" aria-hidden="true">
-            <svg viewBox="0 0 24 24"><path d="M3 9.5 12 4l9 5.5-9 5.5-9-5.5Z"></path><path d="M6.5 12v4.5c3.3 2.7 7.7 2.7 11 0V12M21 10v6"></path></svg>
+            <img src="{{ asset('image/uit-logo.png') }}" alt="">
         </span>
         <span class="brand-copy">
-            <strong>UniClub</strong>
+            <strong>UIT Club</strong>
             <small>TỔ CHỨC &amp; QUẢN LÝ SỰ KIỆN CLB</small>
         </span>
     </a>
 
-    <nav class="main-nav" aria-label="Các phân hệ UniClub">
+    <nav class="main-nav" aria-label="Các phân hệ UIT Club">
         <a class="nav-link {{ request()->routeIs('home') ? 'is-active' : '' }}" href="{{ route('home') }}">
             <span class="nav-item-icon">⌂</span><span>Trang chủ</span>
         </a>
@@ -22,6 +22,11 @@
         <a class="nav-link {{ request()->routeIs('qr.scanner') ? 'is-active' : '' }}" href="{{ route('qr.scanner') }}">
             <span class="nav-item-icon">⌗</span><span>Tự Quét QR</span>
         </a>
+        @if (auth()->check() && auth()->user()->isAdmin())
+            <a class="nav-link {{ request()->routeIs('admin.*') ? 'is-active' : '' }}" href="{{ auth()->user()->defaultAdminRoute() }}">
+                <span class="nav-item-icon"><i class="bi bi-shield-lock"></i></span><span>Quản trị hệ thống</span>
+            </a>
+        @endif
     </nav>
 
     <div class="header-tools">
@@ -49,9 +54,6 @@
             <svg class="sun-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"></path></svg>
             <svg class="moon-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 15.3A8.5 8.5 0 0 1 8.7 3.8 8.7 8.7 0 1 0 20.2 15.3Z"></path></svg>
         </button>
-        <div class="language-control" aria-label="Ngôn ngữ">
-            <span class="is-selected">VI</span><span>EN</span>
-        </div>
         @auth
             <div class="profile-menu" data-profile-menu>
                 <button class="profile-menu-trigger" type="button" aria-expanded="false" aria-haspopup="menu" aria-label="Mở menu tài khoản" data-profile-menu-trigger>
@@ -66,6 +68,9 @@
                     </span>
                 </button>
                 <div class="profile-menu-panel" role="menu" aria-label="Menu tài khoản" data-profile-menu-panel hidden>
+                    @if (auth()->user()->isAdmin())
+                        <a role="menuitem" href="{{ auth()->user()->defaultAdminRoute() }}"><span aria-hidden="true">🛡</span> Quản trị Admin</a>
+                    @endif
                     <a role="menuitem" href="{{ route('settings') }}"><span aria-hidden="true">⚙</span> Cài đặt</a>
                     <form method="POST" action="{{ route('logout') }}">
                         @csrf

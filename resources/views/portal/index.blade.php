@@ -1,6 +1,6 @@
 @extends('layouts.main')
 
-@section('title', 'Cổng Đăng ký Hoạt động & Sự kiện | UniClub')
+@section('title', 'Cổng Đăng ký Hoạt động & Sự kiện | UIT Club')
 
 @push('styles')
     <link href="{{ asset('css/portal.css') }}?v={{ filemtime(public_path('css/portal.css')) }}" rel="stylesheet">
@@ -10,7 +10,7 @@
     <div class="portal-shell">
         <section class="page-intro mb-0">
             <div>
-                <div class="eyebrow">UNICLUB <span>·</span> CỔNG ĐĂNG KÝ SỰ KIỆN &amp; CLB</div>
+                <div class="eyebrow">UIT CLUB <span>·</span> CỔNG ĐĂNG KÝ SỰ KIỆN &amp; CLB</div>
                 <h1>Cổng Đăng ký Hoạt động &amp; Sự kiện</h1>
                 <p>Khám phá các sự kiện, hội thảo chuyên môn và đợt tuyển thành viên CLB đang mở đơn. Đăng ký tham gia nhanh chóng và đồng bộ điểm danh QR.</p>
             </div>
@@ -142,7 +142,7 @@
                                 @php
                                     $eventCode = 'SK-' . str_pad((string) $event->MaSuKien, 4, '0', STR_PAD_LEFT);
                                     $clubCode = $event->MaCLB ? 'CLB-' . str_pad((string) $event->MaCLB, 4, '0', STR_PAD_LEFT) : null;
-                                    $clubName = $event->cauLacBo?->TenCLB ?? 'UniClub';
+                                    $clubName = $event->cauLacBo?->TenCLB ?? 'UIT Club';
                                     $timeDisplay = ($event->ThoiGianBatDau?->format('H:i') ?? '--:--')
                                         . ' - '
                                         . ($event->ThoiGianKetThuc?->format('H:i') ?? '--:--')

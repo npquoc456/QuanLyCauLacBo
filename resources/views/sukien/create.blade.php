@@ -1,6 +1,6 @@
 @extends('layouts.main')
 
-@section('title', 'Tạo sự kiện mới | UniClub')
+@section('title', 'Tạo sự kiện mới | UIT Club')
 
 @section('content')
     <section class="event-create-page">

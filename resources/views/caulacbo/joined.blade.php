@@ -1,5 +1,5 @@
 <section class="club-joined-page">
-    <div class="eyebrow">UNICLUB <span>/</span> CÂU LẠC BỘ ĐÃ THAM GIA</div>
+    <div class="eyebrow">UIT CLUB <span>/</span> CÂU LẠC BỘ ĐÃ THAM GIA</div>
     <section class="club-joined-intro">
         <div>
             <h1>Câu lạc bộ bạn đang tham gia</h1>

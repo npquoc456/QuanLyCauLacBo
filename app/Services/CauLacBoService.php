@@ -7,6 +7,7 @@ use App\Enums\DonUngTrangThai;
 use App\Enums\NguoiDungVaiTro;
 use App\Enums\ThanhVienTrangThai;
 use App\Models\CauLacBo;
+use App\Models\DanhMucCLB;
 use App\Models\DonUngTuyen;
 use App\Models\NguoiDung;
 use App\Models\SuKien;
@@ -574,7 +575,7 @@ class CauLacBoService
      */
     public function getManagementData(?string $search, ?string $filter, ?string $category, ?NguoiDung $user = null): array
     {
-        $query = CauLacBo::query()->orderByDesc('NgayTao')->orderByDesc('MaCLB');
+        $query = CauLacBo::query()->with('danhMuc')->orderByDesc('NgayTao')->orderByDesc('MaCLB');
 
         if ($user !== null && $user->VaiTro !== NguoiDungVaiTro::ADMIN) {
             $managedClubIds = ThanhVienCLB::query()
@@ -628,6 +629,7 @@ class CauLacBoService
             'clubs' => $clubs->values(),
             'categories' => $allClubs->pluck('MaDanhMucCLB')->filter()->unique()->sort()->values()->all(),
             'categoryCounts' => $allClubs->countBy('MaDanhMucCLB')->all(),
+            'categoryLabels' => DanhMucCLB::query()->pluck('TenDanhMuc', 'MaDanhMucCLB')->all(),
             'search' => $search,
             'filter' => $filter,
             'stats' => [

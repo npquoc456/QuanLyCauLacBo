@@ -20,7 +20,7 @@
 
         <div class="attendance-heading">
             <div>
-                <div class="eyebrow">UNICLUB <span>/</span> QUẢN LÝ SỰ KIỆN <span>/</span> ĐIỂM DANH</div>
+                <div class="eyebrow">UIT CLUB <span>/</span> QUẢN LÝ SỰ KIỆN <span>/</span> ĐIỂM DANH</div>
                 <h1>Điểm danh &amp; Trình chiếu QR</h1>
                 <p>Bảng điều khiển điểm danh cho sự kiện. Người tham gia quét mã QR sẽ tự động đối chiếu với danh sách đăng ký.</p>
             </div>

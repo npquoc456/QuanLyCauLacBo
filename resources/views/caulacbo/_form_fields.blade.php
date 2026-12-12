@@ -1,4 +1,19 @@
-@php($club = $club ?? null)
+@php
+    $club = $club ?? null;
+    $isAdminUser = auth()->user()?->isAdmin() ?? false;
+    $clubCategories = \App\Models\DanhMucCLB::query()
+        ->where('DangHoatDong', true)
+        ->orderBy('ThuTu')
+        ->orderBy('MaDanhMucCLB')
+        ->get();
+    $currentClubStatus = $club?->TrangThai;
+    $isRestrictedStatus = in_array($currentClubStatus, [
+        \App\Enums\CauLacBoTrangThai::CHO_DUYET,
+        \App\Enums\CauLacBoTrangThai::TU_CHOI,
+        \App\Enums\CauLacBoTrangThai::BI_KHOA,
+        \App\Enums\CauLacBoTrangThai::NGUNG_HOAT_DONG,
+    ], true);
+@endphp
 <div class="club-form-grid">
     <label class="event-field event-field-full">
         <span>Tên câu lạc bộ <b>*</b></span>
@@ -18,17 +33,50 @@
     </label>
     <label class="event-field">
         <span>Trạng thái</span>
-        <select class="event-input" name="TrangThai">
-            @foreach (\App\Enums\CauLacBoTrangThai::cases() as $status)
-                <option value="{{ $status->value }}" @selected(old('TrangThai', $club?->TrangThai?->value ?? 'DANG_HOAT_DONG') === $status->value)>
-                    {{ $status->label() }}
-                </option>
-            @endforeach
-        </select>
+        @if ($isAdminUser)
+            <select class="event-input" name="TrangThai">
+                @foreach (\App\Enums\CauLacBoTrangThai::cases() as $status)
+                    <option value="{{ $status->value }}" @selected(old('TrangThai', $club?->TrangThai?->value ?? 'DANG_HOAT_DONG') === $status->value)>
+                        {{ $status->label() }}
+                    </option>
+                @endforeach
+            </select>
+        @elseif ($club === null)
+            <input type="hidden" name="TrangThai" value="{{ \App\Enums\CauLacBoTrangThai::CHO_DUYET->value }}">
+            <output class="event-input">Chờ duyệt (Admin sẽ phê duyệt)</output>
+        @elseif ($isRestrictedStatus)
+            <output class="event-input">{{ $currentClubStatus?->label() }}</output>
+        @else
+            <select class="event-input" name="TrangThai">
+                @foreach ([
+                    \App\Enums\CauLacBoTrangThai::DANG_HOAT_DONG,
+                    \App\Enums\CauLacBoTrangThai::SAP_DIEN_RA,
+                    \App\Enums\CauLacBoTrangThai::TAM_DUNG,
+                ] as $status)
+                    <option value="{{ $status->value }}" @selected(old('TrangThai', $club?->TrangThai?->value ?? 'DANG_HOAT_DONG') === $status->value)>
+                        {{ $status->label() }}
+                    </option>
+                @endforeach
+            </select>
+        @endif
     </label>
     <label class="event-field">
-        <span>Mã danh mục CLB</span>
-        <input class="event-input" type="number" name="MaDanhMucCLB" value="{{ old('MaDanhMucCLB', $club?->MaDanhMucCLB) }}" min="1" placeholder="Nhập mã danh mục">
+        <span>Loại / Danh mục CLB</span>
+        @if ($clubCategories->isNotEmpty())
+            <select class="event-input" name="MaDanhMucCLB">
+                <option value="">-- Chọn loại CLB --</option>
+                @foreach ($clubCategories as $category)
+                    <option value="{{ $category->MaDanhMucCLB }}" @selected((string) old('MaDanhMucCLB', $club?->MaDanhMucCLB) === (string) $category->MaDanhMucCLB)>
+                        {{ $category->TenDanhMuc }}
+                    </option>
+                @endforeach
+                @if ($club?->MaDanhMucCLB && ! $clubCategories->contains('MaDanhMucCLB', $club->MaDanhMucCLB))
+                    <option value="{{ $club->MaDanhMucCLB }}" selected>Danh mục #{{ $club->MaDanhMucCLB }}</option>
+                @endif
+            </select>
+        @else
+            <input class="event-input" type="number" name="MaDanhMucCLB" value="{{ old('MaDanhMucCLB', $club?->MaDanhMucCLB) }}" min="1" placeholder="Nhập mã danh mục">
+        @endif
     </label>
     <div class="event-field event-field-full">
         <label for="club-logo-{{ $club?->MaCLB ?? 'new' }}"><span>Logo câu lạc bộ</span></label>

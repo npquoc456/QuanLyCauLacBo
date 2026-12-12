@@ -1,6 +1,6 @@
 @extends('layouts.main')
 
-@section('title', 'Chi tiết ứng viên | UniClub')
+@section('title', 'Chi tiết ứng viên | UIT Club')
 
 @section('content')
     <div class="sync-status"><span></span> HỆ THỐNG VẬN HÀNH CLB SINH VIÊN</div>

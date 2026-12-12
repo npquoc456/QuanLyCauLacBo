@@ -1,6 +1,6 @@
 @extends('layouts.main')
 
-@section('title', 'Bộ đợt tuyển & Quản lý tuyển sinh CLB | UniClub')
+@section('title', 'Bộ đợt tuyển & Quản lý tuyển sinh CLB | UIT Club')
 
 @section('content')
     @php
@@ -17,7 +17,7 @@
 
     <section class="page-intro">
         <div>
-            <div class="eyebrow">UNICLUB <span>/</span> QUẢN LÝ CÂU LẠC BỘ <span>/</span> ĐỢT TUYỂN THÀNH VIÊN</div>
+            <div class="eyebrow">UIT CLUB <span>/</span> QUẢN LÝ CÂU LẠC BỘ <span>/</span> ĐỢT TUYỂN THÀNH VIÊN</div>
             <h1>Bộ đợt tuyển &amp; Quản lý tuyển sinh CLB</h1>
             <p>Danh sách đợt tuyển quân &amp; tiếp nhận hồ sơ ứng tuyển thuộc {{ $clbCode }} ({{ $club->TenCLB }}). Quản lý thời gian, chỉ tiêu và trạng thái tuyển dụng.</p>
         </div>

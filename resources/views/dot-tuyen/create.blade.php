@@ -1,6 +1,6 @@
 @extends('layouts.main')
 
-@section('title', isset($editing) && $editing ? 'Chỉnh sửa đợt tuyển | UniClub' : 'Tạo đợt tuyển mới | UniClub')
+@section('title', isset($editing) && $editing ? 'Chỉnh sửa đợt tuyển | UIT Club' : 'Tạo đợt tuyển mới | UIT Club')
 
 @section('content')
     @php

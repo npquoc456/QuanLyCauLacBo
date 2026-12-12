@@ -91,10 +91,12 @@ class AuthApiController extends Controller
 
         $request->session()->regenerate();
 
+        $defaultRedirect = $user->isAdmin() ? $user->defaultAdminRoute() : route('home');
+
         return response()->json([
             'message' => 'Đăng nhập thành công.',
             'user' => new NguoiDungResource($user),
-            'redirect' => redirect()->intended(route('home'))->getTargetUrl(),
+            'redirect' => redirect()->intended($defaultRedirect)->getTargetUrl(),
         ]);
     }
 

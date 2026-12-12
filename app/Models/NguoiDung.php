@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\AdminQuyen;
 use App\Enums\NguoiDungTrangThai;
 use App\Enums\NguoiDungVaiTro;
 use App\Traits\NormalizesStorageUrls;
@@ -12,7 +13,7 @@ use Illuminate\Notifications\Notifiable;
 
 class NguoiDung extends Authenticatable
 {
-    use Notifiable, NormalizesStorageUrls;
+    use NormalizesStorageUrls, Notifiable;
 
     protected $table = 'nguoi_dungs';
 
@@ -33,6 +34,7 @@ class NguoiDung extends Authenticatable
         'Nganh',
         'KhoaHoc',
         'VaiTro',
+        'QuyenAdmin',
         'TrangThai',
     ];
 
@@ -43,6 +45,7 @@ class NguoiDung extends Authenticatable
         return [
             'NgaySinh' => 'date',
             'VaiTro' => NguoiDungVaiTro::class,
+            'QuyenAdmin' => 'array',
             'TrangThai' => NguoiDungTrangThai::class,
         ];
     }
@@ -77,6 +80,51 @@ class NguoiDung extends Authenticatable
     public function registrations(): HasMany
     {
         return $this->hasMany(DangKy::class, 'MaNguoiDung', 'MaNguoiDung');
+    }
+
+    public function isAdmin(): bool
+    {
+        return $this->VaiTro === NguoiDungVaiTro::ADMIN;
+    }
+
+    public function isActive(): bool
+    {
+        return $this->TrangThai === NguoiDungTrangThai::HOAT_DONG;
+    }
+
+    public function hasAdminPermission(AdminQuyen|string $permission): bool
+    {
+        if (! $this->isAdmin()) {
+            return false;
+        }
+
+        if ($this->QuyenAdmin === null) {
+            return true;
+        }
+
+        $permissionKey = $permission instanceof AdminQuyen ? $permission->value : $permission;
+
+        return in_array($permissionKey, $this->QuyenAdmin, true);
+    }
+
+    public function defaultAdminRoute(): string
+    {
+        $map = [
+            AdminQuyen::DASHBOARD->value => 'admin.dashboard',
+            AdminQuyen::ACCOUNTS->value => 'admin.accounts.index',
+            AdminQuyen::PERMISSIONS->value => 'admin.accounts.index',
+            AdminQuyen::CLUBS->value => 'admin.clubs.index',
+            AdminQuyen::EVENTS->value => 'admin.events.index',
+            AdminQuyen::CATEGORIES->value => 'admin.categories.index',
+        ];
+
+        foreach ($map as $permission => $routeName) {
+            if ($this->hasAdminPermission($permission)) {
+                return route($routeName);
+            }
+        }
+
+        return route('home');
     }
 
     public function getURLAnhDaiDienAttribute(?string $value): ?string

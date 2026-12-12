@@ -64,7 +64,8 @@ button, input, select, textarea { font: inherit; font-family: 'Nunito', sans-ser
 
 .site-header { position: sticky; top: 0; z-index: 20; display: flex; min-height: 76px; align-items: center; gap: 18px; padding: 0 clamp(20px, 2.7vw, 42px); border-top: 3px solid #6255f6; border-bottom: 1px solid var(--line); background: var(--surface); }
 .brand { display: flex; min-width: 238px; align-items: center; gap: 10px; }
-.brand-mark { display: grid; width: 39px; height: 39px; flex: 0 0 39px; place-items: center; border-radius: 9px; color: #fff; background: var(--navy-bg); }
+.brand-mark { display: grid; width: 39px; height: 39px; flex: 0 0 39px; place-items: center; padding: 4px; overflow: hidden; border: 1px solid var(--line); border-radius: 9px; background: #fff; box-shadow: 0 1px 3px rgba(15, 23, 42, .08); }
+.brand-mark img { display: block; width: 100%; height: 100%; object-fit: contain; }
 .brand-mark svg { width: 23px; height: 23px; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.8; }
 .brand-copy { display: flex; flex-direction: column; }
 .brand-copy strong { font: 900 16px 'Nunito', sans-serif; letter-spacing: -.6px; }
@@ -78,11 +79,11 @@ button, input, select, textarea { font: inherit; font-family: 'Nunito', sans-ser
 .nav-item-icon { font-size: 15px; line-height: 1; }
 .main-nav .nav-link-disabled { cursor: default; }
 .header-tools { display: flex; align-items: center; gap: 13px; margin-left: auto; }
-.font-size-control, .language-control { display: inline-flex; align-items: center; gap: 3px; padding: 3px 4px; border-radius: 20px; background: var(--surface-soft); border: 1px solid var(--line); }
-.font-size-control button, .language-control span { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; min-width: 26px; padding: 0; margin: 0; border: 0; border-radius: 50% !important; aspect-ratio: 1 / 1; color: var(--text-soft); background: transparent; font-size: 11px; font-weight: 700; line-height: 1; cursor: pointer; transition: all .18s ease; }
-.font-size-control button:hover, .language-control span:hover { color: var(--navy); }
-.font-size-control button.is-selected, .language-control .is-selected { background: #ffffff !important; color: #1e293b !important; font-weight: 900 !important; border-radius: 50% !important; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15), 0 1px 2px rgba(0, 0, 0, 0.08) !important; }
-html[data-theme='dark'] .font-size-control button.is-selected, html[data-theme='dark'] .language-control .is-selected { background: #252e48 !important; color: #ffffff !important; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4) !important; }
+.font-size-control { display: inline-flex; align-items: center; gap: 3px; padding: 3px 4px; border-radius: 20px; background: var(--surface-soft); border: 1px solid var(--line); }
+.font-size-control button { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; min-width: 26px; padding: 0; margin: 0; border: 0; border-radius: 50% !important; aspect-ratio: 1 / 1; color: var(--text-soft); background: transparent; font-size: 11px; font-weight: 700; line-height: 1; cursor: pointer; transition: all .18s ease; }
+.font-size-control button:hover { color: var(--navy); }
+.font-size-control button.is-selected { background: #ffffff !important; color: #1e293b !important; font-weight: 900 !important; border-radius: 50% !important; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15), 0 1px 2px rgba(0, 0, 0, 0.08) !important; }
+html[data-theme='dark'] .font-size-control button.is-selected { background: #252e48 !important; color: #ffffff !important; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4) !important; }
 .icon-button { display: grid; width: 35px; min-width: 35px; height: 35px; min-height: 35px; flex: 0 0 35px; aspect-ratio: 1; place-items: center; padding: 0; border: 1px solid var(--line); border-radius: 50%; color: var(--text-soft); background: var(--surface-soft); cursor: pointer; }
 .icon-button:hover { color: var(--blue); border-color: var(--blue); }
 .icon-button svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.7; }
@@ -224,7 +225,7 @@ h1 { margin: 0; color: var(--text); font: 900 clamp(21px, 2.4vw, 27px)/1.2 'Nuni
 }
 
 @media (max-width: 460px) {
-    .brand-mark { width: 32px; height: 32px; flex-basis: 32px; }
+    .brand-mark { width: 32px; height: 32px; flex-basis: 32px; padding: 3px; }
     .brand-copy strong { font-size: 13px; }
     .brand-copy small { display: none; }
     .main-nav { gap: 1px; }
@@ -245,23 +246,32 @@ h1 { margin: 0; color: var(--text); font: 900 clamp(21px, 2.4vw, 27px)/1.2 'Nuni
 @media (min-width: 761px) {
     .site-header {
         display: grid;
-        grid-template-columns: minmax(238px, 1fr) minmax(540px, 760px) minmax(300px, 1fr);
-        gap: 20px;
-        padding-inline: clamp(24px, 3vw, 52px);
+        grid-template-columns: minmax(max-content, 1fr) auto minmax(max-content, 1fr);
+        gap: clamp(12px, 1.5vw, 22px);
+        padding-inline: clamp(16px, 2.2vw, 36px);
     }
 
+    .brand { min-width: 0; justify-self: start; }
+
     .main-nav {
-        width: 100%;
+        width: auto;
+        max-width: 100%;
         justify-self: center;
-        justify-content: space-between;
+        justify-content: center;
+        gap: clamp(2px, 0.5vw, 8px);
     }
 
     .main-nav .nav-link {
         min-width: 0;
-        flex: 1 1 0;
+        flex: 0 1 auto;
+        padding: 6px clamp(8px, 0.85vw, 13px);
     }
 
-    .header-tools { justify-self: end; }
+    .header-tools {
+        margin-left: 0;
+        justify-self: end;
+        flex-shrink: 0;
+    }
 }
 
 .management-layout { display: grid; grid-template-columns: 248px minmax(0, 1fr); align-items: start; gap: 16px; }
@@ -603,13 +613,12 @@ html[data-theme='dark'] .attendance-status.is-open { color: #9be4c2; background:
 
 @media (max-width: 1360px) and (min-width: 761px) {
     .site-header {
-        grid-template-columns: auto minmax(0, 1fr) auto;
         gap: 12px;
-        padding-inline: 20px;
+        padding-inline: 18px;
     }
     .brand { min-width: 0; }
     .brand-copy small { max-width: 155px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .main-nav { max-width: 580px; }
+    .main-nav { max-width: 100%; gap: 2px; }
     .main-nav .nav-link { gap: 5px; padding-inline: 8px; font-size: 9.5px; }
     .header-tools { gap: 8px; }
 }
@@ -617,7 +626,8 @@ html[data-theme='dark'] .attendance-status.is-open { color: #9be4c2; background:
 @media (max-width: 1100px) and (min-width: 761px) {
     .site-header { grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; padding-inline: 14px; }
     .brand { min-width: 0; }
-    .main-nav .nav-link { gap: 5px; padding-inline: 6px; font-size: 8px; }
+    .main-nav { width: 100%; overflow-x: auto; justify-content: flex-start; }
+    .main-nav .nav-link { gap: 5px; padding-inline: 7px; font-size: 9px; }
     .header-tools { gap: 6px; }
     .profile-copy { max-width: 90px; }
     .management-layout { grid-template-columns: 205px minmax(0, 1fr); gap: 10px; }

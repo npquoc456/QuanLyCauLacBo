@@ -1,5 +1,10 @@
 <?php
 
+use App\Http\Controllers\Admin\AdminAccountController;
+use App\Http\Controllers\Admin\AdminCategoryController;
+use App\Http\Controllers\Admin\AdminClubController;
+use App\Http\Controllers\Admin\AdminDashboardController;
+use App\Http\Controllers\Admin\AdminEventController;
 use App\Http\Controllers\AuthPageController;
 use App\Http\Controllers\CauLacBoController;
 use App\Http\Controllers\DotTuyenController;
@@ -126,6 +131,66 @@ Route::middleware('auth')->group(function () {
         ->name('qr.resolve-code');
     Route::get('sukien/{id}', [SuKienController::class, 'show'])->whereNumber('id')->name('sukien.show');
     Route::resource('sukien', SuKienController::class)->except('show');
+
+    Route::prefix('admin')->name('admin.')->group(function (): void {
+        Route::get('/', [AdminDashboardController::class, 'index'])
+            ->middleware('admin:dashboard')
+            ->name('dashboard');
+
+        Route::get('/tai-khoan', [AdminAccountController::class, 'index'])
+            ->middleware('admin:accounts|permissions')
+            ->name('accounts.index');
+        Route::patch('/tai-khoan/{nguoiDung}/trang-thai', [AdminAccountController::class, 'updateStatus'])
+            ->whereNumber('nguoiDung')
+            ->middleware('admin:accounts')
+            ->name('accounts.status');
+        Route::patch('/tai-khoan/{nguoiDung}/phan-quyen', [AdminAccountController::class, 'updatePermissions'])
+            ->whereNumber('nguoiDung')
+            ->middleware('admin:permissions')
+            ->name('accounts.permissions');
+
+        Route::get('/cau-lac-bo', [AdminClubController::class, 'index'])
+            ->middleware('admin:clubs')
+            ->name('clubs.index');
+        Route::patch('/cau-lac-bo/{cauLacBo}/kiem-duyet', [AdminClubController::class, 'moderate'])
+            ->whereNumber('cauLacBo')
+            ->middleware('admin:clubs')
+            ->name('clubs.moderate');
+
+        Route::get('/su-kien', [AdminEventController::class, 'index'])
+            ->middleware('admin:events')
+            ->name('events.index');
+        Route::get('/su-kien/{suKien}', [AdminEventController::class, 'show'])
+            ->whereNumber('suKien')
+            ->middleware('admin:events')
+            ->name('events.show');
+        Route::patch('/su-kien/{suKien}/kiem-duyet', [AdminEventController::class, 'moderate'])
+            ->whereNumber('suKien')
+            ->middleware('admin:events')
+            ->name('events.moderate');
+
+        Route::get('/danh-muc', [AdminCategoryController::class, 'index'])
+            ->middleware('admin:categories')
+            ->name('categories.index');
+        Route::post('/danh-muc', [AdminCategoryController::class, 'store'])
+            ->middleware('admin:categories')
+            ->name('categories.store');
+        Route::put('/danh-muc/{type}/{id}', [AdminCategoryController::class, 'update'])
+            ->whereIn('type', ['club_types', 'event_types', 'shared'])
+            ->whereNumber('id')
+            ->middleware('admin:categories')
+            ->name('categories.update');
+        Route::patch('/danh-muc/{type}/{id}/trang-thai', [AdminCategoryController::class, 'toggle'])
+            ->whereIn('type', ['club_types', 'event_types', 'shared'])
+            ->whereNumber('id')
+            ->middleware('admin:categories')
+            ->name('categories.toggle');
+        Route::delete('/danh-muc/{type}/{id}', [AdminCategoryController::class, 'destroy'])
+            ->whereIn('type', ['club_types', 'event_types', 'shared'])
+            ->whereNumber('id')
+            ->middleware('admin:categories')
+            ->name('categories.destroy');
+    });
 });
 
 Route::middleware('guest')->group(function () {

@@ -1,6 +1,6 @@
 @extends('layouts.main')
 
-@section('title', 'Tự Quét QR Điểm danh | UniClub')
+@section('title', 'Tự Quét QR Điểm danh | UIT Club')
 @section('hideDefaultFooter', 'true')
 
 @push('styles')
@@ -85,7 +85,7 @@
                             <small>
                                 {{ $featuredOpenEvent->ThoiGianBatDau?->format('H:i') ?? '--:--' }} – {{ $featuredOpenEvent->ThoiGianKetThuc?->format('H:i · d/m/Y') ?? 'Hôm nay' }}
                                 &bull; {{ $featuredOpenEvent->DiaDiem ?: 'Tại địa điểm tổ chức' }}
-                                &bull; {{ $featuredOpenEvent->cauLacBo?->TenCLB ?? 'UniClub' }}
+                                &bull; {{ $featuredOpenEvent->cauLacBo?->TenCLB ?? 'UIT Club' }}
                             </small>
                         </div>
                     </div>
@@ -290,18 +290,18 @@
         {{-- Footer đồng bộ trang Chủ & Ảnh 2 --}}
         <footer class="home-journey">
             <div>
-                <h2>Bắt đầu hành trình phát triển<br> bản thân với UniClub</h2>
+                <h2>Bắt đầu hành trình phát triển<br> bản thân với UIT Club</h2>
                 <p>Kết nối câu lạc bộ, tham gia sự kiện và ghi nhận điểm danh nhanh chóng trên hệ thống.</p>
             </div>
-            <div class="home-journey-mark"><span>UniClub OS</span><strong>♡</strong><small>2026 Ready</small></div>
+            <div class="home-journey-mark"><span>UIT Club OS</span><strong>♡</strong><small>2026 Ready</small></div>
             <div class="home-journey-links">
                 <nav>
                     <a href="{{ route('home') }}">Trang chủ</a>
                     <a href="{{ route('caulacbo.index') }}">Câu lạc bộ</a>
                     <a href="{{ route('portal.index') }}">Cổng Đăng ký</a>
                 </nav>
-                <strong>UNICLUB CENTER</strong>
-                <small>© 2026 UniClub</small>
+                <strong>UIT CLUB CENTER</strong>
+                <small>© 2026 UIT Club</small>
             </div>
         </footer>
     </div>
@@ -425,7 +425,7 @@
                         <h2 class="modal-title mb-0" id="qrReceiptModalLabel">
                             <i class="bi bi-receipt me-2"></i>Biên nhận điểm danh sự kiện
                         </h2>
-                        <small class="opacity-75">Thông tin ghi nhận có mặt hợp lệ trên UniClub</small>
+                        <small class="opacity-75">Thông tin ghi nhận có mặt hợp lệ trên UIT Club</small>
                     </div>
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Đóng"></button>
                 </div>
@@ -616,7 +616,7 @@ document.addEventListener('DOMContentLoaded', function () {
             if (data.status === 'ready') {
                 activeConfirmUrl = data.confirmUrl;
                 document.getElementById('qr-confirm-event-name').textContent = data.event?.tenSuKien || 'Sự kiện';
-                document.getElementById('qr-confirm-event-club').textContent = data.event?.clb || 'UniClub';
+                document.getElementById('qr-confirm-event-club').textContent = data.event?.clb || 'UIT Club';
                 document.getElementById('qr-confirm-event-type').textContent = data.event?.loaiSuKien || 'Sự kiện';
                 document.getElementById('qr-confirm-event-time').textContent =
                     (data.event?.thoiGianBatDau || '—') + ' – ' + (data.event?.thoiGianKetThuc || '—');
@@ -945,7 +945,7 @@ document.addEventListener('DOMContentLoaded', function () {
             setScannerStatus('Đã đọc mã QR thành công! Đang kiểm tra sự kiện...', isCameraRunning);
             const handled = await handleDecodedQrText(decodedText);
             if (!handled) {
-                setScannerStatus('Mã QR trong ảnh không thuộc hệ thống điểm danh UniClub.', isCameraRunning);
+                setScannerStatus('Mã QR trong ảnh không thuộc hệ thống điểm danh UIT Club.', isCameraRunning);
             }
         });
     }
@@ -1069,7 +1069,7 @@ document.addEventListener('DOMContentLoaded', function () {
             }
             const handled = await handleDecodedQrText(raw);
             if (!handled) {
-                setInlineFeedback('Đường dẫn QR không thuộc hệ thống điểm danh của UniClub.', 'error');
+                setInlineFeedback('Đường dẫn QR không thuộc hệ thống điểm danh của UIT Club.', 'error');
             }
         };
         submitUrlBtn.addEventListener('click', submitManualUrl);

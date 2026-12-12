@@ -2,8 +2,8 @@
 
 namespace App\Services;
 
+use App\Enums\CauLacBoTrangThai;
 use App\Enums\DonUngTrangThai;
-use App\Enums\DotTuyenTrangThai;
 use App\Enums\NguoiDungVaiTro;
 use App\Enums\ThanhVienTrangThai;
 use App\Enums\TrangThaiDangKy;
@@ -100,12 +100,21 @@ class HomeDashboardService
     private function getOpenRecruitments(): EloquentCollection
     {
         $now = now();
+        $restrictedClubStatuses = [
+            CauLacBoTrangThai::CHO_DUYET->value,
+            CauLacBoTrangThai::TU_CHOI->value,
+            CauLacBoTrangThai::BI_KHOA->value,
+            CauLacBoTrangThai::NGUNG_HOAT_DONG->value,
+        ];
         $recruitments = DotTuyenThanhVien::query()
             ->with('cauLacBo')
             ->where('LaBanNhap', false)
             ->where('NgayBatDau', '<=', $now)
             ->where('NgayKetThuc', '>', $now)
-            ->whereHas('cauLacBo')
+            ->whereHas('cauLacBo', function ($clubQuery) use ($restrictedClubStatuses): void {
+                $clubQuery->whereNull('TrangThai')
+                    ->orWhereNotIn('TrangThai', $restrictedClubStatuses);
+            })
             ->orderBy('NgayKetThuc')
             ->get();
 

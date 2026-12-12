@@ -2,8 +2,10 @@
 
 namespace App\Services;
 
+use App\Enums\CauLacBoTrangThai;
 use App\Enums\DonUngTrangThai;
 use App\Enums\NguoiDungVaiTro;
+use App\Enums\SuKienKiemDuyet;
 use App\Enums\SuKienLoai;
 use App\Enums\SuKienTrangThai;
 use App\Enums\ThanhVienTrangThai;
@@ -250,7 +252,28 @@ class RegistrationPortalService
                 ->lockForUpdate()
                 ->findOrFail($suKienId);
 
-            // 1. Kiểm tra thời hạn mở đăng ký của sự kiện
+            // 1. Kiểm tra trạng thái kiểm duyệt & thời hạn mở đăng ký của sự kiện
+            if ($event->TrangThaiKiemDuyet !== SuKienKiemDuyet::DA_DUYET) {
+                throw ValidationException::withMessages([
+                    'event_id' => 'Sự kiện này hiện không khả dụng do đang chờ kiểm duyệt, đã bị ẩn hoặc đã hủy.',
+                ])->errorBag('eventRegister');
+            }
+
+            if ($event->MaCLB !== null) {
+                $event->loadMissing('cauLacBo');
+                $restrictedClubStatuses = [
+                    CauLacBoTrangThai::CHO_DUYET,
+                    CauLacBoTrangThai::TU_CHOI,
+                    CauLacBoTrangThai::BI_KHOA,
+                    CauLacBoTrangThai::NGUNG_HOAT_DONG,
+                ];
+                if ($event->cauLacBo !== null && in_array($event->cauLacBo->TrangThai, $restrictedClubStatuses, true)) {
+                    throw ValidationException::withMessages([
+                        'event_id' => 'Câu lạc bộ tổ chức sự kiện này hiện không ở trạng thái hoạt động.',
+                    ])->errorBag('eventRegister');
+                }
+            }
+
             if ($event->trang_thai !== SuKienTrangThai::DANG_MO_DANG_KY) {
                 throw ValidationException::withMessages([
                     'event_id' => 'Sự kiện hiện không trong thời gian mở đăng ký.',
@@ -385,7 +408,22 @@ class RegistrationPortalService
      */
     private function buildVisibleOpenEventsQuery(?NguoiDung $user, array $activeClubIds, Carbon $now): Builder
     {
+        $restrictedClubStatuses = [
+            CauLacBoTrangThai::CHO_DUYET->value,
+            CauLacBoTrangThai::TU_CHOI->value,
+            CauLacBoTrangThai::BI_KHOA->value,
+            CauLacBoTrangThai::NGUNG_HOAT_DONG->value,
+        ];
+
         $query = SuKien::query()
+            ->where('TrangThaiKiemDuyet', SuKienKiemDuyet::DA_DUYET->value)
+            ->where(function (Builder $clubScope) use ($restrictedClubStatuses): void {
+                $clubScope->whereNull('MaCLB')
+                    ->orWhereHas('cauLacBo', function (Builder $clubQuery) use ($restrictedClubStatuses): void {
+                        $clubQuery->whereNull('TrangThai')
+                            ->orWhereNotIn('TrangThai', $restrictedClubStatuses);
+                    });
+            })
             ->where('ThoiGianMoDangKy', '<=', $now)
             ->where('ThoiGianDongDangKy', '>', $now);
 
@@ -412,12 +450,22 @@ class RegistrationPortalService
      */
     private function getOpenRecruitments(?NguoiDung $user, Carbon $now): EloquentCollection
     {
+        $restrictedClubStatuses = [
+            CauLacBoTrangThai::CHO_DUYET->value,
+            CauLacBoTrangThai::TU_CHOI->value,
+            CauLacBoTrangThai::BI_KHOA->value,
+            CauLacBoTrangThai::NGUNG_HOAT_DONG->value,
+        ];
+
         $recruitments = DotTuyenThanhVien::query()
             ->with(['cauLacBo', 'viTriTuyens.ban'])
             ->where('LaBanNhap', false)
             ->where('NgayBatDau', '<=', $now)
             ->where('NgayKetThuc', '>', $now)
-            ->whereHas('cauLacBo')
+            ->whereHas('cauLacBo', function (Builder $clubQuery) use ($restrictedClubStatuses): void {
+                $clubQuery->whereNull('TrangThai')
+                    ->orWhereNotIn('TrangThai', $restrictedClubStatuses);
+            })
             ->orderBy('NgayKetThuc')
             ->get();
 

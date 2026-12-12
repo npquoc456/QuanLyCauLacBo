@@ -1,9 +1,9 @@
 <aside class="sidebar">
     <a class="brand" href="{{ route('sukien.index') }}">
-        <span class="brand-logo" aria-label="Logo UniClub">
-            <span class="brand-logo-fallback">U</span>
+        <span class="brand-logo brand-mark" aria-label="Logo UIT Club">
+            <img src="{{ asset('image/uit-logo.png') }}" alt="">
         </span>
-        <span class="brand-copy"><strong>UniClub</strong><small>MANAGER &amp; OPERATIONS</small></span>
+        <span class="brand-copy"><strong>UIT Club</strong><small>MANAGER &amp; OPERATIONS</small></span>
     </a>
 
     <div class="sidebar-section-label">Không gian làm việc</div>
@@ -25,6 +25,6 @@
 
     <div class="sidebar-bottom">
         <div class="sidebar-help-mark">?</div>
-        <div><strong>Trung tâm trợ giúp</strong><small>UniClub Manager</small></div>
+        <div><strong>Trung tâm trợ giúp</strong><small>UIT Club Manager</small></div>
     </div>
 </aside>
