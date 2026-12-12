@@ -207,50 +207,143 @@
                                         Cấp quyền
                                     </button>
 
-                                    <dialog class="event-modal club-modal" id="member-modal-{{ $membership->MaThanhVien }}">
+                                    @php
+                                        $rawRole = trim((string) $membership->ChucVu);
+                                        $upperRole = strtoupper(str_replace(' ', '_', $rawRole));
+                                        $selectedRole = match ($upperRole) {
+                                            'CHU_NHIEM' => 'Chủ nhiệm',
+                                            'PHO_CHU_NHIEM' => 'Phó chủ nhiệm',
+                                            'QUAN_LY' => 'Quản lý',
+                                            'THANH_VIEN' => 'Thành viên',
+                                            'CONG_TAC_VIEN', 'CTV' => 'Cộng tác viên',
+                                            default => $rawRole !== '' ? $rawRole : 'Thành viên',
+                                        };
+                                        $managementRoleOptions = [
+                                            ['value' => 'Phó chủ nhiệm', 'label' => 'Phó chủ nhiệm', 'desc' => 'Điều hành chung & duyệt hoạt động'],
+                                            ['value' => 'Trưởng ban Kỹ thuật', 'label' => 'Trưởng ban Kỹ thuật', 'desc' => 'Quản lý kỹ thuật & vận hành'],
+                                            ['value' => 'Trưởng ban Truyền thông', 'label' => 'Trưởng ban Truyền thông', 'desc' => 'Quản lý truyền thông & nội dung'],
+                                            ['value' => 'Trưởng ban Sự kiện', 'label' => 'Trưởng ban Sự kiện', 'desc' => 'Tổ chức & điều phối sự kiện'],
+                                            ['value' => 'Quản lý', 'label' => 'Quản lý CLB', 'desc' => 'Quản lý CLB, tuyển dụng & sự kiện'],
+                                        ];
+                                        if ($isOwner ?? true) {
+                                            $managementRoleOptions[] = ['value' => 'Chủ nhiệm', 'label' => 'Chủ nhiệm', 'desc' => 'Chủ sở hữu & toàn quyền CLB'];
+                                        }
+                                        $memberRoleOptions = [
+                                            ['value' => 'Thành viên', 'label' => 'Thành viên', 'desc' => 'Tham gia sinh hoạt & sự kiện'],
+                                            ['value' => 'Cộng tác viên', 'label' => 'Cộng tác viên', 'desc' => 'Hỗ trợ triển khai hoạt động'],
+                                        ];
+                                        $knownRoleValues = array_merge(
+                                            array_column($managementRoleOptions, 'value'),
+                                            array_column($memberRoleOptions, 'value')
+                                        );
+                                        $statusOptions = [
+                                            ['value' => \App\Enums\ThanhVienTrangThai::DANG_HOAT_DONG->value, 'label' => 'Đang hoạt động', 'desc' => 'Kích hoạt quyền', 'class' => 'is-active'],
+                                            ['value' => \App\Enums\ThanhVienTrangThai::CHO_PHE_DUYET->value, 'label' => 'Chờ phê duyệt', 'desc' => 'Đợi xác nhận', 'class' => 'is-pending'],
+                                            ['value' => \App\Enums\ThanhVienTrangThai::TAM_NGHI->value, 'label' => 'Tạm nghỉ', 'desc' => 'Tạm khóa quyền', 'class' => 'is-paused'],
+                                        ];
+                                        $selectedStatus = in_array($memberStatus, array_column($statusOptions, 'value'), true)
+                                            ? $memberStatus
+                                            : \App\Enums\ThanhVienTrangThai::DANG_HOAT_DONG->value;
+                                    @endphp
+
+                                    <dialog class="event-modal club-modal role-modal" id="member-modal-{{ $membership->MaThanhVien }}">
                                         <section class="event-modal-card">
                                             <header class="event-modal-header">
-                                                <span class="event-modal-icon" aria-hidden="true">🛡️</span>
+                                                <span class="event-modal-icon role-modal-icon" aria-hidden="true"><i class="bi bi-shield-check"></i></span>
                                                 <div>
                                                     <h2>Cấp quyền &amp; Phân vai trò</h2>
-                                                    <p>{{ $member->HoTen }} · MSSV: {{ $member->MSSV }}</p>
+                                                    <p>{{ $member->HoTen }} · MSSV: {{ $member->MSSV ?: 'Chưa cập nhật' }}</p>
                                                 </div>
                                                 <button type="button" class="event-modal-close" data-close-member-modal aria-label="Đóng">×</button>
                                             </header>
                                             <form action="{{ route('caulacbo.members.update', ['caulacbo' => $club->MaCLB, 'thanhVien' => $membership->MaThanhVien]) }}" method="POST" class="event-modal-form">
                                                 @csrf
                                                 @method('PATCH')
-                                                <div class="event-modal-body" style="display: grid; gap: 16px; padding: 20px;">
-                                                    <div>
-                                                        <label style="display: block; font-weight: 700; margin-bottom: 6px; font-size: 13px;">Chức vụ &amp; Quyền hạn quản lý <span style="color: #ef4444;">*</span></label>
-                                                        <select name="ChucVu" required style="width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; font-family: inherit; font-size: 13px;">
-                                                            <optgroup label="⭐ Nhóm Có Quyền Quản Lý CLB (Xem, Tạo sự kiện, Tuyển thành viên)">
-                                                                <option value="Phó chủ nhiệm" {{ $membership->ChucVu === 'Phó chủ nhiệm' ? 'selected' : '' }}>Phó chủ nhiệm (Được quản lý)</option>
-                                                                <option value="Trưởng ban Kỹ thuật" {{ $membership->ChucVu === 'Trưởng ban Kỹ thuật' ? 'selected' : '' }}>Trưởng ban Kỹ thuật (Được quản lý)</option>
-                                                                <option value="Trưởng ban Truyền thông" {{ $membership->ChucVu === 'Trưởng ban Truyền thông' ? 'selected' : '' }}>Trưởng ban Truyền thông (Được quản lý)</option>
-                                                                <option value="Trưởng ban Sự kiện" {{ $membership->ChucVu === 'Trưởng ban Sự kiện' ? 'selected' : '' }}>Trưởng ban Sự kiện (Được quản lý)</option>
-                                                                <option value="Quản lý" {{ $membership->ChucVu === 'Quản lý' ? 'selected' : '' }}>Quản lý CLB (Được quản lý)</option>
-                                                                @if($isOwner ?? true)
-                                                                    <option value="Chủ nhiệm" {{ in_array($membership->ChucVu, ['Chủ nhiệm', 'CHU_NHIEM']) ? 'selected' : '' }}>Chủ nhiệm (Chủ sở hữu CLB)</option>
+                                                <div class="event-modal-body role-modal-body">
+                                                    <div class="role-modal-member">
+                                                        <div class="role-modal-member-info">
+                                                            <div class="role-modal-avatar">
+                                                                @if ($member->URLAnhDaiDien)
+                                                                    <img src="{{ $member->URLAnhDaiDien }}" alt="" onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='inline';">
+                                                                    <span style="display: none;">{{ mb_strtoupper(mb_substr($member->HoTen, 0, 1)) }}</span>
+                                                                @else
+                                                                    {{ mb_strtoupper(mb_substr($member->HoTen, 0, 1)) }}
                                                                 @endif
-                                                            </optgroup>
-                                                            <optgroup label="👤 Nhóm Thành Viên (Chỉ tham gia, không có quyền quản lý)">
-                                                                <option value="Thành viên" {{ in_array($membership->ChucVu, ['Thành viên', 'THANH_VIEN']) ? 'selected' : '' }}>Thành viên</option>
-                                                                <option value="Cộng tác viên" {{ in_array($membership->ChucVu, ['Cộng tác viên', 'CTV']) ? 'selected' : '' }}>Cộng tác viên</option>
-                                                            </optgroup>
-                                                        </select>
-                                                        <p style="margin: 6px 0 0; font-size: 11px; color: var(--text-faint); line-height: 1.4;">
-                                                            Gán vai trò trong nhóm <strong>Có Quyền Quản Lý</strong> sẽ cho phép thành viên này quản lý câu lạc bộ, đăng bài đợt tuyển và tạo sự kiện.
+                                                            </div>
+                                                            <div class="role-modal-member-copy">
+                                                                <strong>{{ $member->HoTen }}</strong>
+                                                                <small>{{ $member->Email ?: $member->TenTaiKhoan }}</small>
+                                                            </div>
+                                                        </div>
+                                                        <span class="role-current-pill">{{ $formatRole($membership->ChucVu) }}</span>
+                                                    </div>
+
+                                                    <div class="role-group">
+                                                        <div class="role-section-label" style="margin-bottom: 0;">
+                                                            <span>Chức vụ &amp; Quyền hạn quản lý <span style="color: #ef4444;">*</span></span>
+                                                        </div>
+
+                                                        <div class="role-group-head">
+                                                            <span class="role-group-title">Ban chủ nhiệm &amp; Điều hành</span>
+                                                            <span class="role-group-badge is-manager">Có quyền quản lý CLB</span>
+                                                        </div>
+                                                        <div class="role-options-grid">
+                                                            @foreach ($managementRoleOptions as $roleOption)
+                                                                <label class="role-option-card">
+                                                                    <input type="radio" name="ChucVu" value="{{ $roleOption['value'] }}" {{ $selectedRole === $roleOption['value'] ? 'checked' : '' }} required>
+                                                                    <span class="role-option-copy">
+                                                                        <strong>{{ $roleOption['label'] }}</strong>
+                                                                        <small>{{ $roleOption['desc'] }}</small>
+                                                                    </span>
+                                                                </label>
+                                                            @endforeach
+                                                        </div>
+
+                                                        <div class="role-group-head" style="margin-top: 4px;">
+                                                            <span class="role-group-title">Thành viên tham gia</span>
+                                                            <span class="role-group-badge is-member">Không có quyền quản lý</span>
+                                                        </div>
+                                                        <div class="role-options-grid">
+                                                            @foreach ($memberRoleOptions as $roleOption)
+                                                                <label class="role-option-card">
+                                                                    <input type="radio" name="ChucVu" value="{{ $roleOption['value'] }}" {{ $selectedRole === $roleOption['value'] ? 'checked' : '' }} required>
+                                                                    <span class="role-option-copy">
+                                                                        <strong>{{ $roleOption['label'] }}</strong>
+                                                                        <small>{{ $roleOption['desc'] }}</small>
+                                                                    </span>
+                                                                </label>
+                                                            @endforeach
+
+                                                            @if (! in_array($selectedRole, $knownRoleValues, true))
+                                                                <label class="role-option-card">
+                                                                    <input type="radio" name="ChucVu" value="{{ $membership->ChucVu }}" checked required>
+                                                                    <span class="role-option-copy">
+                                                                        <strong>{{ $formatRole($membership->ChucVu) }}</strong>
+                                                                        <small>Giữ nguyên vai trò hiện tại</small>
+                                                                    </span>
+                                                                </label>
+                                                            @endif
+                                                        </div>
+
+                                                        <p class="role-help-note">
+                                                            <i class="bi bi-info-circle"></i>
+                                                            <span>Vai trò thuộc nhóm <strong>Có quyền quản lý CLB</strong> được phép quản lý thành viên, tạo đợt tuyển và tổ chức sự kiện.</span>
                                                         </p>
                                                     </div>
 
                                                     <div>
-                                                        <label style="display: block; font-weight: 700; margin-bottom: 6px; font-size: 13px;">Trạng thái hoạt động</label>
-                                                        <select name="TrangThai" style="width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; font-family: inherit; font-size: 13px;">
-                                                            <option value="DANG_HOAT_DONG" {{ $memberStatus === \App\Enums\ThanhVienTrangThai::DANG_HOAT_DONG->value ? 'selected' : '' }}>Đang hoạt động (Kích hoạt quyền)</option>
-                                                            <option value="CHO_PHE_DUYET" {{ $memberStatus === \App\Enums\ThanhVienTrangThai::CHO_PHE_DUYET->value ? 'selected' : '' }}>Chờ phê duyệt</option>
-                                                            <option value="TAM_NGHI" {{ $memberStatus === \App\Enums\ThanhVienTrangThai::TAM_NGHI->value ? 'selected' : '' }}>Tạm nghỉ (Tạm khóa quyền)</option>
-                                                        </select>
+                                                        <div class="role-section-label">Trạng thái hoạt động</div>
+                                                        <div class="role-status-grid">
+                                                            @foreach ($statusOptions as $statusOption)
+                                                                <label class="role-status-card {{ $statusOption['class'] }}">
+                                                                    <input type="radio" name="TrangThai" value="{{ $statusOption['value'] }}" {{ $selectedStatus === $statusOption['value'] ? 'checked' : '' }}>
+                                                                    <span class="role-option-copy">
+                                                                        <strong><span class="role-status-dot"></span>{{ $statusOption['label'] }}</strong>
+                                                                        <small>{{ $statusOption['desc'] }}</small>
+                                                                    </span>
+                                                                </label>
+                                                            @endforeach
+                                                        </div>
                                                     </div>
                                                 </div>
                                                 <footer class="event-modal-footer">

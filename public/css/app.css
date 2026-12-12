@@ -435,17 +435,19 @@ h1 { margin: 0; color: var(--text); font: 900 clamp(21px, 2.4vw, 27px)/1.2 'Nuni
 .club-members-layout .event-overview { padding-top: 13px; }
 .club-members-panel { min-width: 0; padding: 12px; }
 .club-member-table { display: grid; min-width: 0; }
-.club-member-heading, .club-member-row { display: grid; grid-template-columns: minmax(250px, 2fr) minmax(125px, 0.9fr) minmax(110px, 0.85fr) minmax(205px, auto); align-items: center; gap: 8px; padding: 10px 8px; }
+.club-member-heading, .club-member-row { display: grid; grid-template-columns: minmax(195px, 1.55fr) minmax(150px, 1.15fr) minmax(106px, auto) minmax(150px, auto); align-items: center; gap: 10px; padding: 10px 8px; }
+.club-member-row > * { min-width: 0; }
 .club-member-heading { min-height: 34px; border-bottom: 1px solid var(--line); color: var(--text-faint); font-size: 7px; font-weight: 800; text-transform: uppercase; }
 .club-member-row { min-height: 68px; border-bottom: 1px solid var(--line); }
 .club-member-row:last-child { border-bottom: 0; }
-.club-member-row > .checkin-badge { justify-self: start; width: fit-content; max-width: fit-content; white-space: nowrap; padding: 3px 8px; border-radius: 999px; font-size: 7.5px; }
-.club-member-identity { display: flex; min-width: 0; align-items: center; gap: 8px; }
+.club-member-row > .checkin-badge { justify-self: start; width: fit-content; max-width: 100%; white-space: nowrap; padding: 3px 8px; border-radius: 999px; font-size: 7.5px; }
+.club-member-identity { display: flex; min-width: 0; overflow: hidden; align-items: center; gap: 8px; }
 .club-member-identity > img, .club-member-identity > span { display: grid; width: 31px; height: 31px; flex: 0 0 31px; place-items: center; overflow: hidden; border-radius: 50%; color: var(--blue); background: var(--blue-soft); object-fit: cover; font-size: 10px; font-weight: 900; }
-.club-member-identity > div { display: grid; min-width: 0; gap: 3px; }
-.club-member-identity strong, .club-member-role strong { overflow: hidden; color: var(--text); font-size: 8px; font-weight: 900; text-overflow: ellipsis; white-space: nowrap; }
-.club-member-identity small, .club-member-role small, .club-member-points small { overflow: hidden; color: var(--text-faint); font-size: 7px; text-overflow: ellipsis; white-space: nowrap; }
-.club-member-role, .club-member-points { display: grid; min-width: 0; justify-items: start; gap: 4px; }
+.club-member-identity > div { display: grid; flex: 1 1 auto; grid-template-columns: minmax(0, 1fr); min-width: 0; overflow: hidden; gap: 3px; }
+.club-member-identity strong { max-width: 100%; overflow: hidden; color: var(--text); font-size: 8px; font-weight: 900; text-overflow: ellipsis; white-space: nowrap; }
+.club-member-role strong { max-width: 100%; overflow: hidden; color: var(--text); font-size: 8px; font-weight: 900; line-height: 1.35; overflow-wrap: anywhere; white-space: normal; }
+.club-member-identity small, .club-member-role small, .club-member-points small { max-width: 100%; overflow: hidden; color: var(--text-faint); font-size: 7px; text-overflow: ellipsis; white-space: nowrap; }
+.club-member-role, .club-member-points { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; overflow: hidden; justify-items: start; gap: 4px; }
 .club-member-role .meta-badge { font-size: 6px; }
 .manager-role-badge { display: inline-flex; align-items: center; gap: 3px; padding: 2px 6px; border-radius: 4px; background: #e0e7ff; color: #3730a3; font-size: 8px; font-weight: 800; }
 .club-member-points strong { color: #14825e; font-size: 8px; font-weight: 900; }
@@ -553,6 +555,55 @@ html[data-theme='dark'] .event-form-errors { border-color: #63353f; color: #ffc1
 html[data-theme='dark'] .event-modal-body { scrollbar-color: #59637a transparent; }
 html[data-theme='dark'] .event-modal-body::-webkit-scrollbar-thumb { background: #59637a; background-clip: padding-box; }
 html[data-theme='dark'] .event-modal-body::-webkit-scrollbar-thumb:hover { background: #7885a0; background-clip: padding-box; }
+.role-modal { width: min(680px, calc(100vw - 28px)); }
+.role-modal .event-modal-header p { font-size: 11px; }
+.role-modal-icon { font-size: 16px; }
+.role-modal-body { display: grid; gap: 16px; padding: 18px 20px; }
+.role-modal-member { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 11px 13px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-soft); }
+.role-modal-member-info { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.role-modal-avatar { display: grid; width: 38px; height: 38px; flex: 0 0 38px; place-items: center; overflow: hidden; border-radius: 50%; background: var(--blue-soft); color: var(--blue); font: 800 14px 'Nunito', sans-serif; }
+.role-modal-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.role-modal-member-copy { display: grid; gap: 2px; min-width: 0; }
+.role-modal-member-copy strong { font-size: 13px; font-weight: 800; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.role-modal-member-copy small { font-size: 11px; color: var(--text-soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.role-current-pill { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--text); font-size: 11px; font-weight: 700; white-space: nowrap; }
+.role-section-label { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; font-size: 12px; font-weight: 800; color: var(--text); }
+.role-group { display: grid; gap: 8px; }
+.role-group-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.role-group-title { font-size: 11px; font-weight: 800; color: var(--text-soft); text-transform: uppercase; letter-spacing: .3px; }
+.role-group-badge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px; font-size: 10px; font-weight: 800; }
+.role-group-badge.is-manager { background: #e0e7ff; color: #3730a3; }
+.role-group-badge.is-member { background: var(--surface-soft); color: var(--text-soft); border: 1px solid var(--line); }
+html[data-theme='dark'] .role-group-badge.is-manager { background: rgb(99 102 241 / 22%); color: #c7d2fe; }
+.role-options-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.role-option-card { display: flex; align-items: flex-start; gap: 9px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--text); cursor: pointer; transition: border-color .15s ease, background-color .15s ease, box-shadow .15s ease; }
+.role-option-card:hover { border-color: #93b4ff; background: var(--surface-soft); }
+.role-option-card:has(input:checked) { border-color: var(--blue); background: var(--blue-soft); box-shadow: 0 0 0 1px rgb(23 98 223 / 16%); }
+html[data-theme='dark'] .role-option-card:has(input:checked) { border-color: #7ea6ff; background: rgb(65 119 246 / 18%); }
+.role-option-card input { margin: 3px 0 0; accent-color: var(--blue); flex: 0 0 auto; cursor: pointer; }
+.role-option-copy { display: grid; gap: 2px; min-width: 0; }
+.role-option-copy strong { font-size: 12px; font-weight: 800; color: var(--text); line-height: 1.3; }
+.role-option-copy small { font-size: 10.5px; color: var(--text-soft); line-height: 1.35; }
+.role-status-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.role-status-card { display: flex; align-items: flex-start; gap: 8px; padding: 10px 11px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--text); cursor: pointer; transition: border-color .15s ease, background-color .15s ease; }
+.role-status-card:hover { border-color: #94a3b8; background: var(--surface-soft); }
+.role-status-card input { margin: 3px 0 0; flex: 0 0 auto; accent-color: var(--blue); cursor: pointer; }
+.role-status-card.is-active:has(input:checked) { border-color: #16a34a; background: #f0fdf4; }
+.role-status-card.is-pending:has(input:checked) { border-color: #d97706; background: #fffbeb; }
+.role-status-card.is-paused:has(input:checked) { border-color: #dc2626; background: #fef2f2; }
+html[data-theme='dark'] .role-status-card.is-active:has(input:checked) { border-color: #34d399; background: rgb(16 185 129 / 14%); }
+html[data-theme='dark'] .role-status-card.is-pending:has(input:checked) { border-color: #fbbf24; background: rgb(245 158 11 / 14%); }
+html[data-theme='dark'] .role-status-card.is-paused:has(input:checked) { border-color: #f87171; background: rgb(239 68 68 / 14%); }
+.role-status-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 5px; vertical-align: middle; }
+.role-status-card.is-active .role-status-dot { background: #16a34a; }
+.role-status-card.is-pending .role-status-dot { background: #d97706; }
+.role-status-card.is-paused .role-status-dot { background: #dc2626; }
+.role-help-note { display: flex; align-items: flex-start; gap: 7px; margin: 0; padding: 9px 11px; border-radius: 8px; background: var(--surface-soft); color: var(--text-soft); font-size: 11px; line-height: 1.45; }
+.role-help-note i { color: var(--blue); margin-top: 2px; flex-shrink: 0; }
+@media (max-width: 640px) {
+    .role-modal-member { flex-direction: column; align-items: flex-start; }
+    .role-options-grid, .role-status-grid { grid-template-columns: minmax(0, 1fr); }
+}
 .detail-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; padding-bottom: 18px; border-bottom: 1px solid var(--line); }
 .detail-heading h1 { margin-top: 8px; font-size: 22px; }
 .detail-heading p { margin: 5px 0 0; color: var(--text-faint); font-size: 9px; }
@@ -638,6 +689,8 @@ html[data-theme='dark'] .attendance-status.is-open { color: #9be4c2; background:
     .event-action { padding-inline: 5px; font-size: 7px; }
     .club-row, .club-list-heading { grid-template-columns: minmax(140px, 1.4fr) minmax(85px, .9fr) minmax(65px, .7fr) auto; gap: 5px; padding-inline: 9px; }
     .club-row-actions { flex-wrap: wrap; }
+    .club-member-heading, .club-member-row { grid-template-columns: minmax(145px, 1.35fr) minmax(115px, 1fr) auto auto; gap: 6px; padding-inline: 6px; }
+    .club-member-actions { justify-content: flex-end; }
 }
 
 @media (max-width: 760px) {
