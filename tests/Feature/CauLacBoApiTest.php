@@ -2,14 +2,38 @@
 
 namespace Tests\Feature;
 
+use App\Enums\NguoiDungTrangThai;
+use App\Enums\NguoiDungVaiTro;
 use App\Models\CauLacBo;
+use App\Models\NguoiDung;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
 
 class CauLacBoApiTest extends TestCase
 {
     use RefreshDatabase;
+
+    protected NguoiDung $adminUser;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->adminUser = NguoiDung::query()->create([
+            'TenTaiKhoan' => 'clubapiadmin',
+            'MatKhauHash' => Hash::make('Password@123'),
+            'MSSV' => 'ADMINCLB01',
+            'HoTen' => 'Club API Admin',
+            'Email' => 'clubapiadmin@campushub.test',
+            'NgaySinh' => '2000-01-01',
+            'VaiTro' => NguoiDungVaiTro::ADMIN,
+            'TrangThai' => NguoiDungTrangThai::HOAT_DONG,
+        ]);
+
+        $this->actingAs($this->adminUser, 'web');
+    }
 
     public function test_club_schema_contains_the_requested_fields(): void
     {

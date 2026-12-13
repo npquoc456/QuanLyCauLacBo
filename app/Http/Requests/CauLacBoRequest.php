@@ -3,6 +3,9 @@
 namespace App\Http\Requests;
 
 use App\Enums\CauLacBoTrangThai;
+use App\Enums\NguoiDungVaiTro;
+use App\Models\NguoiDung;
+use App\Services\CauLacBoService;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Validator;
@@ -12,6 +15,20 @@ class CauLacBoRequest extends FormRequest
 {
     public function authorize(): bool
     {
+        $user = $this->user();
+        if (! $user instanceof NguoiDung) {
+            return false;
+        }
+
+        $clubParam = $this->route('caulacbo');
+        if ($clubParam !== null) {
+            return app(CauLacBoService::class)->canManageClub($user, $clubParam);
+        }
+
+        if ($this->is('api/*') && $this->isMethod('POST')) {
+            return $user->VaiTro === NguoiDungVaiTro::ADMIN;
+        }
+
         return true;
     }
 

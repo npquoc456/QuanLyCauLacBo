@@ -408,7 +408,8 @@ class ExampleTest extends TestCase
             ->assertSee('Điểm danh &amp; Trình chiếu QR', false)
             ->assertSee('Buổi sinh hoạt CLB')
             ->assertSee('SAP DIEN RA')
-            ->assertSee('Chưa có dữ liệu điểm danh')
+            ->assertSee('Chưa có lượt điểm danh')
+            ->assertSee('Hiện chưa có dữ liệu check-in được lưu cho sự kiện này.')
             ->assertDontSee('Nguyễn Anh Thư');
 
         $this->get(route('home'))

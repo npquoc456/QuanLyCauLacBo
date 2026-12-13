@@ -18,11 +18,20 @@ class StoreCategoryRequest extends FormRequest
      */
     public function rules(): array
     {
-        $type = (string) $this->input('category_type', 'club_types');
+        $routeType = $this->route('type');
+        $isRouteBound = is_string($routeType) && $routeType !== '';
+
+        $type = $isRouteBound
+            ? $routeType
+            : (string) $this->input('category_type', 'club_types');
+
+        $categoryTypeRules = $isRouteBound
+            ? ['sometimes', 'required', Rule::in([$routeType])]
+            : ['required', 'in:club_types,event_types,shared'];
 
         if ($type === 'shared') {
             return [
-                'category_type' => ['required', 'in:club_types,event_types,shared'],
+                'category_type' => $categoryTypeRules,
                 'NhomDanhMuc' => ['required', Rule::enum(DanhMucDungChungNhom::class)],
                 'TenMuc' => ['required', 'string', 'max:255'],
                 'MaGiaTri' => ['nullable', 'string', 'max:100'],
@@ -33,7 +42,7 @@ class StoreCategoryRequest extends FormRequest
         }
 
         return [
-            'category_type' => ['required', 'in:club_types,event_types,shared'],
+            'category_type' => $categoryTypeRules,
             'TenDanhMuc' => ['required', 'string', 'max:255'],
             'MoTa' => ['nullable', 'string', 'max:1000'],
             'ThuTu' => ['nullable', 'integer', 'min:0', 'max:9999'],
@@ -47,6 +56,7 @@ class StoreCategoryRequest extends FormRequest
     public function messages(): array
     {
         return [
+            'category_type.in' => 'Loại danh mục gửi lên không khớp với đường dẫn cập nhật.',
             'TenDanhMuc.required' => 'Tên loại danh mục không được để trống.',
             'TenMuc.required' => 'Tên mục danh mục không được để trống.',
             'NhomDanhMuc.required' => 'Vui lòng chọn nhóm danh mục.',

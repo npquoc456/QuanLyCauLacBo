@@ -2,8 +2,12 @@
 
 namespace App\Http\Requests;
 
+use App\Enums\NguoiDungVaiTro;
 use App\Enums\SuKienLoai;
 use App\Enums\SuKienPhanLoaiNoiBo;
+use App\Models\NguoiDung;
+use App\Models\SuKien;
+use App\Services\CauLacBoService;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\UploadedFile;
@@ -91,7 +95,39 @@ class SuKienRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return true;
+        $user = $this->user();
+        if (! $user instanceof NguoiDung) {
+            return false;
+        }
+
+        if ($user->VaiTro === NguoiDungVaiTro::ADMIN) {
+            return true;
+        }
+
+        $clubService = app(CauLacBoService::class);
+        $eventId = $this->route('sukien') ?? $this->route('id');
+
+        if ($eventId !== null) {
+            $existingEvent = SuKien::query()->find($eventId);
+            if ($existingEvent !== null) {
+                if ($existingEvent->MaCLB === null || ! $clubService->canManageClub($user, $existingEvent->MaCLB)) {
+                    return false;
+                }
+
+                if ($this->exists('MaCLB')) {
+                    $newClubId = $this->integer('MaCLB') ?: null;
+                    if ($newClubId !== $existingEvent->MaCLB) {
+                        return $newClubId !== null && $clubService->canManageClub($user, $newClubId);
+                    }
+                }
+
+                return true;
+            }
+        }
+
+        $clubId = $this->integer('MaCLB') ?: null;
+
+        return $clubId !== null && $clubService->canManageClub($user, $clubId);
     }
 
     /**

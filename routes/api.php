@@ -21,5 +21,20 @@ Route::middleware('web')->prefix('auth')->name('api.auth.')->group(function () {
     Route::post('/logout', [AuthApiController::class, 'logout'])->name('logout');
 });
 
-Route::apiResource('caulacbo', CauLacBoApiController::class)->names('api.caulacbo');
-Route::apiResource('sukien', SuKienApiController::class)->names('api.sukien');
+Route::middleware('web')->group(function (): void {
+    Route::apiResource('caulacbo', CauLacBoApiController::class)
+        ->only(['index', 'show'])
+        ->names('api.caulacbo');
+    Route::apiResource('sukien', SuKienApiController::class)
+        ->only(['index', 'show'])
+        ->names('api.sukien');
+
+    Route::middleware('auth')->group(function (): void {
+        Route::apiResource('caulacbo', CauLacBoApiController::class)
+            ->only(['store', 'update', 'destroy'])
+            ->names('api.caulacbo');
+        Route::apiResource('sukien', SuKienApiController::class)
+            ->only(['store', 'update', 'destroy'])
+            ->names('api.sukien');
+    });
+});

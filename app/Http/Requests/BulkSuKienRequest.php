@@ -2,13 +2,14 @@
 
 namespace App\Http\Requests;
 
+use App\Models\NguoiDung;
 use Illuminate\Foundation\Http\FormRequest;
 
 class BulkSuKienRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return true;
+        return $this->user() instanceof NguoiDung;
     }
 
     /**

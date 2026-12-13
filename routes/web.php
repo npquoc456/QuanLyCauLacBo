@@ -22,8 +22,15 @@ Route::get('/dat-lai-mat-khau', [AuthPageController::class, 'showResetPassword']
 
 // Tuyến đường fallback phục vụ tệp storage khi symlink bị lỗi trên môi trường triển khai
 Route::get('/storage/{path}', function (string $path) {
-    $fullPath = storage_path('app/public/'.$path);
-    if (! file_exists($fullPath)) {
+    $basePath = realpath(storage_path('app/public'));
+    $fullPath = realpath(storage_path('app/public/'.$path));
+
+    if (
+        $basePath === false
+        || $fullPath === false
+        || ! str_starts_with($fullPath, $basePath.DIRECTORY_SEPARATOR)
+        || ! is_file($fullPath)
+    ) {
         abort(404);
     }
 

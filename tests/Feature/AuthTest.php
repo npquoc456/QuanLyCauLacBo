@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Enums\DotTuyenTrangThai;
 use App\Enums\NguoiDungTrangThai;
 use App\Enums\NguoiDungVaiTro;
+use App\Mail\OtpVerificationMail;
 use App\Models\CauLacBo;
 use App\Models\DotTuyenThanhVien;
 use App\Models\NguoiDung;
@@ -12,6 +13,7 @@ use App\Models\SuKien;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Tests\TestCase;
@@ -35,6 +37,9 @@ class AuthTest extends TestCase
 
     public function test_registration_creates_a_user_then_login_authenticates_and_redirects_home(): void
     {
+        Mail::fake();
+        $capturedOtp = null;
+
         $registration = $this->postJson('/api/auth/register', [
             'TenTaiKhoan' => 'minhnguyen',
             'password' => 'StrongPass123',
@@ -50,8 +55,27 @@ class AuthTest extends TestCase
             'VaiTro' => 'ADMIN',
         ]);
 
-        $registration->assertCreated()
-            ->assertJsonPath('redirect', route('login'))
+        $registration->assertOk()
+            ->assertJsonPath('requires_verification', true)
+            ->assertJsonPath('email', 'minh@example.test');
+
+        $this->assertDatabaseMissing('nguoi_dungs', ['TenTaiKhoan' => 'minhnguyen']);
+
+        Mail::assertSent(OtpVerificationMail::class, function (OtpVerificationMail $mail) use (&$capturedOtp): bool {
+            $capturedOtp = $mail->otp;
+
+            return $mail->hasTo('minh@example.test');
+        });
+
+        $this->assertNotNull($capturedOtp);
+
+        $verification = $this->postJson('/api/auth/verify-registration', [
+            'Email' => 'minh@example.test',
+            'otp' => $capturedOtp,
+        ]);
+
+        $verification->assertCreated()
+            ->assertJsonPath('redirect', route('login', ['registered' => 1]))
             ->assertJsonPath('user.VaiTro', NguoiDungVaiTro::USER->value)
             ->assertJsonMissingPath('user.MatKhauHash');
 
