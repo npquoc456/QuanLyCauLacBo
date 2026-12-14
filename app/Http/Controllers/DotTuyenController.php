@@ -10,6 +10,7 @@ use App\Models\DotTuyenThanhVien;
 use App\Models\NguoiDung;
 use App\Services\CauLacBoService;
 use App\Services\DotTuyenService;
+use App\Services\PersistentFileService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -21,6 +22,7 @@ class DotTuyenController extends Controller
     public function __construct(
         private readonly DotTuyenService $dotTuyenService,
         private readonly CauLacBoService $cauLacBoService,
+        private readonly PersistentFileService $persistentFiles,
     ) {}
 
     /**
@@ -267,7 +269,11 @@ class DotTuyenController extends Controller
             (int) $donUngTuyen,
             $this->authenticatedUser($request),
         );
-        abort_if(! $application->URLHoSo || ! Storage::disk('local')->exists($application->URLHoSo), 404);
+        abort_if(
+            ! $application->URLHoSo
+            || ! $this->persistentFiles->ensureAvailableOnDisk($application->URLHoSo, 'local'),
+            404,
+        );
 
         $extension = pathinfo($application->URLHoSo, PATHINFO_EXTENSION);
 

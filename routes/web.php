@@ -12,6 +12,7 @@ use App\Http\Controllers\GoogleAuthController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\SuKienController;
 use App\Http\Controllers\VerifyOtpPageController;
+use App\Services\PersistentFileService;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', HomeController::class)->name('home');
@@ -20,25 +21,10 @@ Route::get('/dang-ky', [AuthPageController::class, 'register'])->name('register'
 Route::get('/quen-mat-khau', [AuthPageController::class, 'showForgotPassword'])->name('password.request');
 Route::get('/dat-lai-mat-khau', [AuthPageController::class, 'showResetPassword'])->name('password.reset');
 
-// Tuyến đường fallback phục vụ tệp storage khi symlink bị lỗi trên môi trường triển khai
-Route::get('/storage/{path}', function (string $path) {
-    $basePath = realpath(storage_path('app/public'));
-    $fullPath = realpath(storage_path('app/public/'.$path));
-
-    if (
-        $basePath === false
-        || $fullPath === false
-        || ! str_starts_with($fullPath, $basePath.DIRECTORY_SEPARATOR)
-        || ! is_file($fullPath)
-    ) {
-        abort(404);
-    }
-
-    return response()->file($fullPath, [
-        'Cache-Control' => 'public, max-age=86400',
-        'Access-Control-Allow-Origin' => '*',
-    ]);
-})->where('path', '.*')->name('storage.fallback');
+// Tuyến đường fallback phục vụ tệp storage khi symlink hoặc đĩa tạm container trên Render bị xóa
+Route::get('/storage/{path}', fn (string $path, PersistentFileService $persistentFiles) => $persistentFiles->servePublicFile($path))
+    ->where('path', '.*')
+    ->name('storage.fallback');
 
 Route::middleware('auth')->group(function () {
     Route::get('/cai-dat', [AuthPageController::class, 'settings'])->name('settings');

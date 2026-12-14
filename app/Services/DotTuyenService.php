@@ -19,13 +19,16 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 
 class DotTuyenService
 {
+    public function __construct(
+        private readonly PersistentFileService $persistentFiles,
+    ) {}
+
     /**
      * [LẤY DỮ LIỆU QUẢN LÝ ĐỢT TUYỂN CỦA CLB]
      * - Kiểm tra quyền quản lý CLB của người dùng.
@@ -220,14 +223,14 @@ class DotTuyenService
         $club = $this->managedClub($clubId, $user);
         $positions = $data['positions'];
         $this->validatePositions($clubId, $positions);
-        $posterPath = $poster?->store('recruitment-posters', 'public');
+        $posterPath = $poster ? $this->persistentFiles->store($poster, 'recruitment-posters', 'public') : null;
 
         try {
             return DB::transaction(function () use ($club, $data, $positions, $posterPath, $draft): DotTuyenThanhVien {
                 $campaign = $club->dotTuyenThanhViens()->create([
                     'TenDotTuyen' => $data['TenDotTuyen'],
                     'MoTa' => $data['MoTa'] ?? null,
-                    'URLPoster' => $posterPath ? Storage::disk('public')->url($posterPath) : null,
+                    'URLPoster' => $posterPath ? $this->persistentFiles->url($posterPath, 'public') : null,
                     'DoiTuong' => $data['DoiTuong'] ?? null,
                     'DiaDiemPhongVan' => $data['DiaDiemPhongVan'],
                     'NgayBatDau' => $data['NgayBatDau'],
@@ -255,7 +258,7 @@ class DotTuyenService
             });
         } catch (\Throwable $exception) {
             if ($posterPath) {
-                Storage::disk('public')->delete($posterPath);
+                $this->persistentFiles->delete($posterPath, 'public');
             }
 
             throw $exception;
@@ -309,7 +312,7 @@ class DotTuyenService
             }
         }
 
-        $posterPath = $poster?->store('recruitment-posters', 'public');
+        $posterPath = $poster ? $this->persistentFiles->store($poster, 'recruitment-posters', 'public') : null;
         $previousPosterPath = $campaign->URLPoster;
 
         try {
@@ -324,7 +327,7 @@ class DotTuyenService
                 $campaign->forceFill([
                     'TenDotTuyen' => $data['TenDotTuyen'],
                     'MoTa' => $data['MoTa'] ?? null,
-                    'URLPoster' => $posterPath ? Storage::disk('public')->url($posterPath) : $campaign->URLPoster,
+                    'URLPoster' => $posterPath ? $this->persistentFiles->url($posterPath, 'public') : $campaign->URLPoster,
                     'DoiTuong' => $data['DoiTuong'] ?? null,
                     'DiaDiemPhongVan' => $data['DiaDiemPhongVan'],
                     'NgayBatDau' => $data['NgayBatDau'],
@@ -357,20 +360,14 @@ class DotTuyenService
             });
         } catch (\Throwable $exception) {
             if ($posterPath) {
-                Storage::disk('public')->delete($posterPath);
+                $this->persistentFiles->delete($posterPath, 'public');
             }
 
             throw $exception;
         }
 
         if ($posterPath && $previousPosterPath) {
-            $previousPath = ltrim(
-                str_replace('/storage/', '', (string) parse_url($previousPosterPath, PHP_URL_PATH)),
-                '/',
-            );
-            if (str_starts_with($previousPath, 'recruitment-posters/')) {
-                Storage::disk('public')->delete($previousPath);
-            }
+            $this->persistentFiles->deleteManagedUrl($previousPosterPath, '#^recruitment-posters/[A-Za-z0-9._-]+$#', 'public');
         }
 
         return $updatedCampaign;
@@ -397,18 +394,13 @@ class DotTuyenService
             ]);
         }
 
-        $posterPath = ltrim(
-            str_replace('/storage/', '', (string) parse_url((string) $campaign->URLPoster, PHP_URL_PATH)),
-            '/',
-        );
+        $previousPosterUrl = $campaign->URLPoster;
         DB::transaction(function () use ($campaign): void {
             $campaign->viTriTuyens()->delete();
             $campaign->delete();
         });
 
-        if (str_starts_with($posterPath, 'recruitment-posters/')) {
-            Storage::disk('public')->delete($posterPath);
-        }
+        $this->persistentFiles->deleteManagedUrl($previousPosterUrl, '#^recruitment-posters/[A-Za-z0-9._-]+$#', 'public');
     }
 
     /**
@@ -520,7 +512,7 @@ class DotTuyenService
             ]);
         }
 
-        $resumePath = $resume?->store('recruitment-resumes', 'local');
+        $resumePath = $resume ? $this->persistentFiles->store($resume, 'recruitment-resumes', 'local') : null;
 
         try {
             return DB::transaction(function () use ($campaign, $position, $user, $motivation, $resumePath): DonUngTuyen {
@@ -557,7 +549,7 @@ class DotTuyenService
             });
         } catch (\Throwable $exception) {
             if ($resumePath) {
-                Storage::disk('local')->delete($resumePath);
+                $this->persistentFiles->delete($resumePath, 'local');
             }
 
             throw $exception;

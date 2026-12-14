@@ -17,13 +17,15 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Throwable;
 
 class SuKienService
 {
+    public function __construct(
+        private readonly PersistentFileService $persistentFiles,
+    ) {}
+
     /**
      * [LẤY TẤT CẢ SỰ KIỆN]
      * - Trả về toàn bộ danh sách sự kiện sắp xếp theo ngày tạo mới nhất.
@@ -174,14 +176,14 @@ class SuKienService
         $storedPath = $image instanceof UploadedFile ? $this->storeBackgroundImage($image) : null;
 
         if ($storedPath !== null) {
-            $data['URLAnhNen'] = Storage::disk('public')->url($storedPath);
+            $data['URLAnhNen'] = $this->persistentFiles->url($storedPath, 'public');
         }
 
         try {
             return SuKien::create($data);
         } catch (Throwable $exception) {
             if ($storedPath !== null) {
-                Storage::disk('public')->delete($storedPath);
+                $this->persistentFiles->delete($storedPath, 'public');
             }
 
             throw $exception;
@@ -209,7 +211,7 @@ class SuKienService
         $storedPath = $image instanceof UploadedFile ? $this->storeBackgroundImage($image) : null;
 
         if ($storedPath !== null) {
-            $data['URLAnhNen'] = Storage::disk('public')->url($storedPath);
+            $data['URLAnhNen'] = $this->persistentFiles->url($storedPath, 'public');
         } elseif (! is_string($image)) {
             unset($data['URLAnhNen']);
         }
@@ -218,7 +220,7 @@ class SuKienService
             $suKien->update($data);
         } catch (Throwable $exception) {
             if ($storedPath !== null) {
-                Storage::disk('public')->delete($storedPath);
+                $this->persistentFiles->delete($storedPath, 'public');
             }
 
             throw $exception;
@@ -237,13 +239,7 @@ class SuKienService
      */
     private function storeBackgroundImage(UploadedFile $image): string
     {
-        $path = $image->store('events/backgrounds', 'public');
-
-        if ($path === false) {
-            throw new \RuntimeException('Không thể lưu ảnh nền sự kiện vào bộ nhớ.');
-        }
-
-        return $path;
+        return $this->persistentFiles->store($image, 'events/backgrounds', 'public', 'Không thể lưu ảnh nền sự kiện vào bộ nhớ.');
     }
 
     /**
@@ -252,21 +248,12 @@ class SuKienService
      */
     private function deleteStoredBackgroundImage(?string $url): void
     {
-        if ($url === null) {
-            return;
-        }
-
-        $parsedPath = parse_url($url, PHP_URL_PATH) ?? $url;
-        $path = ltrim(preg_replace('#^/storage/#', '', $parsedPath), '/');
-
-        if (! str_starts_with($path, 'events/backgrounds/')) {
-            return;
-        }
-
-        $publicDisk = Storage::disk('public');
-        if ($path !== '' && $publicDisk->exists($path) && ! $publicDisk->delete($path)) {
-            Log::warning('Could not delete replaced event background image.', ['path' => $path]);
-        }
+        $this->persistentFiles->deleteManagedUrl(
+            $url,
+            '#^events/backgrounds/[A-Za-z0-9._-]+$#',
+            'public',
+            'Could not delete replaced event background image.',
+        );
     }
 
     /**

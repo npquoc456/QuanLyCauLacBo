@@ -17,13 +17,15 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Throwable;
 
 class CauLacBoService
 {
+    public function __construct(
+        private readonly PersistentFileService $persistentFiles,
+    ) {}
+
     /**
      * [LẤY DANH SÁCH CÂU LẠC BỘ ĐÃ THAM GIA CỦA NGƯỜI DÙNG]
      * - Lọc ra các CLB mà sinh viên đang tham gia (DANG_HOAT_DONG hoặc TAM_NGHI).
@@ -672,7 +674,7 @@ class CauLacBoService
                 if (($data[$field] ?? null) instanceof UploadedFile) {
                     $storedPath = $this->storeImage($data[$field], $directory);
                     $storedPaths[] = $storedPath;
-                    $data[$field] = Storage::disk('public')->url($storedPath);
+                    $data[$field] = $this->persistentFiles->url($storedPath, 'public');
                 }
             }
 
@@ -717,7 +719,7 @@ class CauLacBoService
                     $oldImageUrls[] = $cauLacBo->{$field};
                     $storedPath = $this->storeImage($data[$field], $directory);
                     $storedPaths[] = $storedPath;
-                    $data[$field] = Storage::disk('public')->url($storedPath);
+                    $data[$field] = $this->persistentFiles->url($storedPath, 'public');
                 }
             }
 
@@ -779,13 +781,7 @@ class CauLacBoService
      */
     private function storeImage(UploadedFile $image, string $directory): string
     {
-        $path = $image->store($directory, 'public');
-
-        if ($path === false) {
-            throw new \RuntimeException('Không thể lưu ảnh câu lạc bộ vào bộ nhớ.');
-        }
-
-        return $path;
+        return $this->persistentFiles->store($image, $directory, 'public', 'Không thể lưu ảnh câu lạc bộ vào bộ nhớ.');
     }
 
     /**
@@ -796,9 +792,7 @@ class CauLacBoService
     private function deleteStoredImages(array $paths): void
     {
         foreach ($paths as $path) {
-            if (! Storage::disk('public')->delete($path)) {
-                Log::warning('Could not delete an image after a club save failed.', ['path' => $path]);
-            }
+            $this->persistentFiles->delete($path, 'public', 'Could not delete an image after a club save failed.');
         }
     }
 
@@ -807,20 +801,11 @@ class CauLacBoService
      */
     private function deleteManagedImage(?string $url): void
     {
-        if ($url === null) {
-            return;
-        }
-
-        $parsedPath = parse_url($url, PHP_URL_PATH) ?? $url;
-        $path = ltrim((string) preg_replace('#^/storage/#', '', $parsedPath), '/');
-
-        if (! preg_match('#^clubs/(?:logos|backgrounds)/[A-Za-z0-9._-]+$#', $path)) {
-            return;
-        }
-
-        $publicDisk = Storage::disk('public');
-        if ($publicDisk->exists($path) && ! $publicDisk->delete($path)) {
-            Log::warning('Could not delete a replaced club image.', ['path' => $path]);
-        }
+        $this->persistentFiles->deleteManagedUrl(
+            $url,
+            '#^clubs/(?:logos|backgrounds)/[A-Za-z0-9._-]+$#',
+            'public',
+            'Could not delete a replaced club image.',
+        );
     }
 }

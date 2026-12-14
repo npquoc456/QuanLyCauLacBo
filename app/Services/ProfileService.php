@@ -5,13 +5,14 @@ namespace App\Services;
 use App\Models\NguoiDung;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
 use Throwable;
 
 class ProfileService
 {
+    public function __construct(
+        private readonly PersistentFileService $persistentFiles,
+    ) {}
+
     /**
      * [CẬP NHẬT THÔNG TIN CÁ NHÂN & ẢNH ĐẠI DIỆN]
      * - Upload file ảnh đại diện vào disk public ('avatars').
@@ -34,12 +35,9 @@ class ProfileService
 
         try {
             if ($avatar instanceof UploadedFile) {
-                $storedPath = $avatar->store('avatars', 'public');
-                if ($storedPath === false) {
-                    throw new \RuntimeException('Không thể lưu ảnh đại diện vào bộ nhớ.');
-                }
+                $storedPath = $this->persistentFiles->store($avatar, 'avatars', 'public', 'Không thể lưu ảnh đại diện vào bộ nhớ.');
 
-                $data['URLAnhDaiDien'] = Storage::disk('public')->url($storedPath);
+                $data['URLAnhDaiDien'] = $this->persistentFiles->url($storedPath, 'public');
             }
 
             if (is_string($newPassword) && $newPassword !== '') {
@@ -50,8 +48,8 @@ class ProfileService
                 throw new \RuntimeException('Không thể cập nhật thông tin tài khoản.');
             }
         } catch (Throwable $exception) {
-            if ($storedPath !== null && ! Storage::disk('public')->delete($storedPath)) {
-                Log::warning('Could not delete an avatar after a profile update failed.', ['path' => $storedPath]);
+            if ($storedPath !== null) {
+                $this->persistentFiles->delete($storedPath, 'public', 'Could not delete an avatar after a profile update failed.');
             }
 
             throw $exception;
@@ -68,18 +66,11 @@ class ProfileService
      */
     private function deleteManagedAvatar(?string $url): void
     {
-        if ($url === null) {
-            return;
-        }
-
-        $path = parse_url($url, PHP_URL_PATH);
-        if (! is_string($path) || ! Str::startsWith($path, '/storage/avatars/')) {
-            return;
-        }
-
-        $relativePath = Str::after($path, '/storage/');
-        if (! Storage::disk('public')->delete($relativePath)) {
-            Log::warning('Could not delete a replaced profile avatar.', ['path' => $relativePath]);
-        }
+        $this->persistentFiles->deleteManagedUrl(
+            $url,
+            '#^avatars/[A-Za-z0-9._-]+$#',
+            'public',
+            'Could not delete a replaced profile avatar.',
+        );
     }
 }
